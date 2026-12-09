@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THOMAS_WEI.EXE // 個人首頁 v2.000 [Taichung, TW]</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #050505;
+      --ambient-r: 0;
+      --ambient-g: 240;
+      --ambient-b: 255;
+      --ambient-alpha: 0.14;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: #e4e4e7;
+      font-family: 'IBM Plex Mono', 'Noto Sans TC', monospace;
+      overflow-x: hidden;
+      margin: 0;
+      user-select: none;
+    }
+
+    /* Smooth Scroll-Driven Ambient Background */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), var(--ambient-alpha)) 0%, transparent 52%),
+        radial-gradient(circle at 82% 75%, rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), calc(var(--ambient-alpha) * 0.85)) 0%, transparent 55%),
+        linear-gradient(180deg, #040406 0%, #070709 50%, #030304 100%);
+      transition: background 0.12s linear;
+    }
+
+    /* Retro 2000s Perspective Grid & Scanlines */
+    .retro-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
+    }
+
+    .crt-scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.28) 50%
+      );
+      background-size: 100% 4px;
+      opacity: 0.42;
+    }
+
+    /* 2000s Classic Beveled Window Chrome */
+    .y2k-window {
+      background: rgba(12, 13, 18, 0.88);
+      border: 2px solid #3f3f46;
+      box-shadow:
+        inset 1px 1px 0px rgba(255, 255, 255, 0.22),
+        inset -2px -2px 0px rgba(0, 0, 0, 0.85),
+        0 18px 40px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+    }
+
+    .y2k-titlebar {
+      background: linear-gradient(90deg, #102a43 0%, #1e293b 55%, #0f172a 100%);
+      border-bottom: 2px solid #3f3f46;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'VT323', monospace;
+      letter-spacing: 0.08em;
+    }
+
+    .y2k-btn {
+      background: #1e293b;
+      border-top: 2px solid #64748b;
+      border-left: 2px solid #64748b;
+      border-right: 2px solid #090d16;
+      border-bottom: 2px solid #090d16;
+      color: #f8fafc;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .y2k-btn:hover {
+      filter: brightness(1.18);
+    }
+    .y2k-btn:active {
+      border-top: 2px solid #090d16;
+      border-left: 2px solid #090d16;
+      border-right: 2px solid #64748b;
+      border-bottom: 2px solid #64748b;
+      transform: translate(1px, 1px);
+    }
+
+    .pixel-font {
+      font-family: 'VT323', monospace;
+    }
+
+    .poster-serif {
+      font-family: 'Cinzel', 'Noto Serif TC', serif;
+    }
+
+    /* Marquee Animation */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Blinking Cursor */
+    .blink {
+      animation: blinker 1s steps(2, start) infinite;
+    }
+    @keyframes blinker {
+      to { visibility: hidden; }
+    }
+
+    /* =========================================================
+       STRIPE PRESS INSPIRED 3D BOOKSHELF & 3D BOOK STAGE
+       ========================================================= */
+    .bookshelf-row {
+      perspective: 1400px;
+    }
+
+    .shelf-book-item {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .shelf-book-item:hover {
+      transform: translateY(-16px) rotateY(-12deg) scale(1.04);
+      z-index: 15;
+    }
+
+    /* Foil shimmer sweep on book covers */
+    .foil-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .foil-sheen::after {
+      content: '';
+      position: absolute;
+      inset: -100%;
+      background: linear-gradient(
+        115deg,
+        transparent 38%,
+        rgba(255, 255, 255, 0.24) 48%,
+        rgba(255, 255, 255, 0.05) 54%,
+        transparent 62%
+      );
+      transform: translateX(-60%);
+      transition: transform 0.65s ease;
+      pointer-events: none;
+    }
+    .shelf-book-item:hover .foil-sheen::after,
+    .foil-sheen:hover::after {
+      transform: translateX(65%);
+    }
+
+    /* 3D Interactive Book Modal Stage */
+    .book-stage-perspective {
+      perspective: 2200px;
+    }
+
+    .book-3d-assembly {
+      width: 270px;
+      height: 390px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
+      cursor: grab;
+    }
+    @media (min-width: 640px) {
+      .book-3d-assembly {
+        width: 310px;
+        height: 445px;
+      }
+    }
+    .book-3d-assembly:active {
+      cursor: grabbing;
+    }
+
+    .book-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 3px 8px 8px 3px;
+    }
+
+    .book-back-cover {
+      transform: translateZ(-22px) rotateY(180deg);
+      background: #111318;
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: -15px 25px 45px rgba(0,0,0,0.85);
+    }
+
+    .book-spine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 44px;
+      transform-origin: left center;
+      transform: translateZ(-22px) rotateY(-90deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid rgba(255,255,255,0.22);
+      border-right: 1px solid rgba(0,0,0,0.6);
+    }
+
+    .book-pages-right {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      right: 3px;
+      width: 40px;
+      transform-origin: right center;
+      transform: translateZ(-20px) rotateY(90deg);
+      background: repeating-linear-gradient(
+        to right,
+        #f4f1ea 0px,
+        #e5e0d5 2px,
+        #f9f7f2 3px
+      );
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.25);
+    }
+
+    .book-pages-top {
+      position: absolute;
+      left: 4px;
+      right: 5px;
+      top: 4px;
+      height: 40px;
+      transform-origin: top center;
+      transform: translateZ(-20px) rotateX(90deg);
+      background: repeating-linear-gradient(
+        to bottom,
+        #f4f1ea 0px,
+        #e2ddd2 2px,
+        #faf8f5 3px
+      );
+    }
+    .book-pages-bottom {
+      position: absolute;
+      left: 4px;
+      right: 5px;
+      bottom: 4px;
+      height: 40px;
+      transform-origin: bottom center;
+      transform: translateZ(-20px) rotateX(-90deg);
+      background: repeating-linear-gradient(
+        to top,
+        #e8e4da 0px,
+        #d6d0c4 2px,
+        #f4f1ea 3px
+      );
+    }
+
+    .book-inner-right-page {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 2px;
+      right: 5px;
+      transform: translateZ(19px);
+      background: #faf8f3;
+      color: #18181b;
+      border-radius: 2px 6px 6px 2px;
+      box-shadow: inset 14px 0 24px rgba(0,0,0,0.12);
+      overflow-y: auto;
+    }
+
+    .book-front-hinge {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transform-origin: left center;
+      transform: translateZ(22px) rotateY(0deg);
+      transition: transform 0.85s cubic-bezier(0.25, 1, 0.3, 1);
+    }
+
+    .book-3d-assembly.is-open .book-front-hinge {
+      transform: translateZ(22px) rotateY(-158deg);
+    }
+
+    .book-front-outer {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 3px 8px 8px 3px;
+      box-shadow: 6px 10px 28px rgba(0,0,0,0.65);
+    }
+
+    .book-front-outer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 12px;
+      width: 3px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.45), rgba(255,255,255,0.22), rgba(0,0,0,0.3));
+      z-index: 10;
+    }
+
+    .book-front-inner {
+      position: absolute;
+      inset: 3px;
+      backface-visibility: hidden;
+      transform: rotateY(180deg);
+      background: #f3efe6;
+      color: #18181b;
+      border-radius: 6px 2px 2px 6px;
+      box-shadow: inset -14px 0 22px rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+
+    /* =========================================================
+       2000s RETRO JUKEBOX / COVER FLOW MOVIE CAROUSEL
+       ========================================================= */
+    .jukebox-stage {
+      perspective: 1350px;
+      transform-style: preserve-3d;
+    }
+
+    .jukebox-card {
+      position: absolute;
+      width: 214px;
+      height: 318px;
+      left: 50%;
+      top: 50%;
+      margin-left: -107px;
+      margin-top: -159px;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease;
+      cursor: pointer;
+      border-radius: 6px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.9);
+    }
+    @media (min-width: 640px) {
+      .jukebox-card {
+        width: 244px;
+        height: 362px;
+        margin-left: -122px;
+        margin-top: -181px;
+      }
+    }
+
+    /* Jukebox Equalizer Bars */
+    .eq-bar {
+      width: 4px;
+      background: #38bdf8;
+      border-radius: 1px;
+      animation: eqBounce 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes eqBounce {
+      0% { height: 4px; opacity: 0.45; }
+      100% { height: 18px; opacity: 1; }
+    }
+
+    /* Custom Scrollbar (2000s Style) */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+      border-left: 1px solid #27272a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border: 1px solid #71717a;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #52525b;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400 selection:text-black">
+
+  <!-- Dynamic Scroll-Driven Ambient Background Layer -->
+  <div id="ambient-canvas"></div>
+  <div class="retro-grid"></div>
+  <div class="crt-scanlines"></div>
+
+  <!-- Top Fixed 2000s System Taskbar / Navigation -->
+  <header class="sticky top-0 z-40 border-b-2 border-zinc-700 bg-zinc-950/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-12 flex items-center justify-between gap-2">
+      <a href="#profile" class="flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition">
+        <span class="inline-block w-3 h-3 bg-cyan-400 shadow-[0_0_8px_#00f0ff]"></span>
+        <span class="pixel-font text-xl sm:text-2xl tracking-wider font-bold">THOMAS_WEI.SYS</span>
+      </a>
+
+      <!-- Nav Links -->
+      <nav class="hidden md:flex items-center gap-1.5 text-xs">
+        <a href="#profile" class="y2k-btn px-2.5 py-1">01.簡介</a>
+        <a href="#projects" class="y2k-btn px-2.5 py-1">02.作品集</a>
+        <a href="#motto" class="y2k-btn px-2.5 py-1">03.座右銘</a>
+        <a href="#bookshelf" class="y2k-btn px-2.5 py-1 text-amber-300">04.3D書櫃</a>
+        <a href="#cinema" class="y2k-btn px-2.5 py-1 text-rose-300">05.電影點歌機</a>
+      </nav>
+
+      <!-- Live System Clock & Ambient Indicator -->
+      <div class="flex items-center gap-2 text-xs">
+        <span id="section-indicator" class="hidden sm:inline-block px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-cyan-300 pixel-font text-base">
+          SEC_01: BIO
+        </span>
+        <div class="px-2.5 py-0.5 bg-black border border-zinc-700 text-emerald-400 pixel-font text-base tracking-wider" id="y2k-clock">
+          00:00:00
+        </div>
+      </div>
+    </div>
+
+    <!-- 2000s Retro Marquee Ticker -->
+    <div class="bg-black/95 border-t border-zinc-800 py-1 overflow-hidden text-xs text-zinc-400">
+      <div class="marquee-track">
+        <span class="mx-6 text-cyan-400">★ WELCOME TO THOMAS WEI'S CYBER SPACE (EST. 2000 // REBUILT 2026)</span>
+        <span class="mx-6">📍 LOCATION: TAICHUNG, TAIWAN</span>
+        <span class="mx-6 text-amber-300">☕ STATUS: BREWING SINGLE-ORIGIN POUR-OVER & ARCHITECTING CLEAN SYSTEMS</span>
+        <span class="mx-6 text-emerald-400">⚡ STACK: C# / ASP.NET CORE / VUE 3 / REACT / SQL SERVER / MACOS NATIVE</span>
+        <span class="mx-6 text-cyan-400">★ WELCOME TO THOMAS WEI'S CYBER SPACE (EST. 2000 // REBUILT 2026)</span>
+        <span class="mx-6">📍 LOCATION: TAICHUNG, TAIWAN</span>
+        <span class="mx-6 text-amber-300">☕ STATUS: BREWING SINGLE-ORIGIN POUR-OVER & ARCHITECTING CLEAN SYSTEMS</span>
+        <span class="mx-6 text-emerald-400">⚡ STACK: C# / ASP.NET CORE / VUE 3 / REACT / SQL SERVER / MACOS NATIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-24 space-y-28 sm:space-y-36">
+
+    <!-- =================================================================
+         BLOCK 1: 名字簡介 (NAME & BIO)
+         ================================================================= -->
+    <section id="profile" data-ambient="0,240,255" data-label="SEC_01: PROFILE" class="scroll-mt-24">
+      <div class="y2k-window rounded-sm overflow-hidden">
+        <!-- Window Header -->
+        <div class="y2k-titlebar">
+          <div class="flex items-center gap-2 text-cyan-300 text-lg">
+            <span>📁 C:\USERS\THOMAS_WEI\PROFILE.NFO</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 h-4 bg-zinc-800 border border-zinc-500 inline-flex items-center justify-center text-xs">_</span>
+            <span class="w-4 h-4 bg-zinc-800 border border-zinc-500 inline-flex items-center justify-center text-xs">□</span>
+            <span class="w-4 h-4 bg-rose-900/80 border border-rose-400 inline-flex items-center justify-center text-xs text-rose-200">×</span>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left Pixel Avatar & Retro Stats -->
+          <div class="lg:col-span-4 flex flex-col items-center text-center space-y-4">
+            <div class="relative p-2 bg-zinc-900 border-2 border-cyan-500/60 shadow-[0_0_25px_rgba(0,240,255,0.22)]">
+              <!-- Custom SVG Retro Pixel-Art Developer Portrait -->
+              <svg viewBox="0 0 160 160" class="w-44 h-44 sm:w-52 sm:h-52 bg-zinc-950 block">
+                <defs>
+                  <pattern id="pixelGrid" width="10" height="10" patternUnits="userSpaceOnUse">
+                    <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(0,240,255,0.08)" stroke-width="0.5"/>
+                  </pattern>
+                </defs>
+                <rect width="160" height="160" fill="url(#pixelGrid)"/>
+                <circle cx="80" cy="76" r="56" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.55"/>
+                <rect x="48" y="28" width="64" height="22" fill="#1e293b"/>
+                <rect x="42" y="38" width="12" height="32" fill="#1e293b"/>
+                <rect x="106" y="38" width="12" height="32" fill="#1e293b"/>
+                <rect x="52" y="46" width="56" height="54" fill="#eab38f"/>
+                <rect x="54" y="62" width="22" height="14" fill="#090d16" stroke="#00f0ff" stroke-width="2"/>
+                <rect x="84" y="62" width="22" height="14" fill="#090d16" stroke="#00f0ff" stroke-width="2"/>
+                <line x1="76" y1="68" x2="84" y2="68" stroke="#00f0ff" stroke-width="2"/>
+                <rect x="58" y="65" width="6" height="3" fill="#38bdf8"/>
+                <rect x="88" y="65" width="6" height="3" fill="#38bdf8"/>
+                <rect x="72" y="86" width="16" height="3" fill="#7c2d12"/>
+                <path d="M 32 156 L 44 108 L 116 108 L 128 156 Z" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                <rect x="102" y="122" width="22" height="24" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.5"/>
+                <path d="M 124 127 H 130 V 140 H 124" fill="none" stroke="#fef3c7" stroke-width="2"/>
+                <path d="M 109 116 Q 106 110 110 104" fill="none" stroke="#a5f3fc" stroke-width="1.5"/>
+                <path d="M 117 116 Q 120 110 116 104" fill="none" stroke="#a5f3fc" stroke-width="1.5"/>
+              </svg>
+              <div class="mt-2 py-1 px-2 bg-black border border-zinc-800 flex items-center justify-between text-xs">
+                <span class="text-emerald-400">● ONLINE</span>
+                <span class="text-zinc-400 pixel-font text-base">ID: #0404-TW</span>
+              </div>
+            </div>
+
+            <!-- 2000s Hit Counter -->
+            <div class="w-full max-w-[220px] bg-black border border-zinc-700 p-2 text-center">
+              <div class="text-[11px] text-zinc-400 mb-1">VISITOR COUNTER</div>
+              <div id="visitor-counter" class="pixel-font text-2xl tracking-[0.22em] text-amber-400 bg-zinc-950 border border-zinc-800 py-0.5">
+                008,492
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Bio & Specs -->
+          <div class="lg:col-span-8 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 text-xs">
+              <span>SYSTEM_READY</span>
+              <span>//</span>
+              <span>TAICHUNG, TAIWAN</span>
+            </div>
+
+            <div>
+              <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white flex flex-wrap items-baseline gap-3">
+                <span>Thomas Wei</span>
+                <span class="pixel-font text-2xl sm:text-3xl text-cyan-400 font-normal">&lt;Full-Stack Engineer /&gt;<span class="blink">_</span></span>
+              </h1>
+              <p class="mt-3 text-zinc-300 leading-relaxed text-sm sm:text-base">
+                嗨，我是 <strong class="text-white">Thomas Wei</strong>，現居台中（Taichung）的全端軟體工程師。熱衷於建構高可靠度的交易系統、金融數據自動化工具與極簡原生的 macOS 應用程式。寫程式之餘，喜歡手沖單品咖啡、研究日式現代極簡設計美學，以及走進山林健行。
+              </p>
+            </div>
+
+            <!-- Retro Key-Value Spec Table -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs sm:text-sm">
+              <div class="bg-zinc-950/90 border border-zinc-800 p-3">
+                <div class="text-cyan-400 font-bold mb-1">[CORE_STACK]</div>
+                <div class="text-zinc-300">C# / ASP.NET Core / SQL Server / Vue.js 3 / React</div>
+              </div>
+              <div class="bg-zinc-950/90 border border-zinc-800 p-3">
+                <div class="text-emerald-400 font-bold mb-1">[SPECIALTIES]</div>
+                <div class="text-zinc-300">金融期權交易系統、資料探勘儀表板、macOS 工具開發</div>
+              </div>
+              <div class="bg-zinc-950/90 border border-zinc-800 p-3">
+                <div class="text-amber-400 font-bold mb-1">[OFFLINE_MODE]</div>
+                <div class="text-zinc-300">手沖咖啡 (Pour-over)、日式設計美學、週末健行</div>
+              </div>
+              <div class="bg-zinc-950/90 border border-zinc-800 p-3">
+                <div class="text-purple-400 font-bold mb-1">[CURRENT_QUEST]</div>
+                <div class="text-zinc-300">打造兼具極致效能與工藝細節的個人軟體作品</div>
+              </div>
+            </div>
+
+            <!-- Quick Jump Action Bar -->
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="#bookshelf" class="y2k-btn px-4 py-2 text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2">
+                <span>📚 探索 3D 互動書櫃</span>
+              </a>
+              <a href="#cinema" class="y2k-btn px-4 py-2 text-xs sm:text-sm font-bold text-rose-300 flex items-center gap-2">
+                <span>💿 開啟復古電影點歌機</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         BLOCK 2: 作品展示 (PROJECTS SHOWCASE)
+         ================================================================= -->
+    <section id="projects" data-ambient="16,185,129" data-label="SEC_02: PROJECTS" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-2 border-zinc-800 pb-3 gap-2">
+        <div>
+          <div class="text-xs text-emerald-400 tracking-widest uppercase">// DIRECTORY: D:\PROJECTS\ARCHIVE</div>
+          <h2 class="text-2xl sm:text-4xl font-black text-white mt-1">作品展示 <span class="pixel-font text-emerald-400 font-normal text-2xl sm:text-3xl">[SELECTED_WORKS]</span></h2>
+        </div>
+        <div class="text-xs text-zinc-400">4 EXECUTABLES FOUND // CLICK TO INSPECT</div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Project 1 -->
+        <article class="y2k-window rounded-sm flex flex-col justify-between group hover:border-emerald-400/70 transition">
+          <div>
+            <div class="y2k-titlebar !bg-gradient-to-r !from-emerald-950 !to-zinc-900">
+              <span class="text-emerald-300 text-base">APP_01 // DESK-AWAY.APP</span>
+              <span class="text-xs px-1.5 py-0.2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">macOS</span>
+            </div>
+            <div class="p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-emerald-300 transition">Desk-Away Presence Tracker</h3>
+                <span class="text-xs text-zinc-500">v1.4</span>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                專為遠端與混合辦公團隊設計的極簡原生 macOS 選單列工具。自動偵測離開座位狀態、提供低干擾團隊在線同步與專注時段統計。
+              </p>
+            </div>
+          </div>
+          <div class="px-5 pb-5 pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80">
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-emerald-300">Swift / macOS</span>
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-zinc-300">Menu Bar UI</span>
+            </div>
+            <span class="text-xs text-emerald-400 pixel-font text-base">[STATUS: PRODUCTION]</span>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article class="y2k-window rounded-sm flex flex-col justify-between group hover:border-cyan-400/70 transition">
+          <div>
+            <div class="y2k-titlebar !bg-gradient-to-r !from-cyan-950 !to-zinc-900">
+              <span class="text-cyan-300 text-base">APP_02 // DERIVATIVES_CORE.DLL</span>
+              <span class="text-xs px-1.5 py-0.2 bg-cyan-500/20 border border-cyan-400/40 text-cyan-300">FINTECH</span>
+            </div>
+            <div class="p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-300 transition">Futures & Options Trading Engine</h3>
+                <span class="text-xs text-zinc-500">v3.8</span>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                高吞吐量即時台指期貨與選擇權交易核心模組。採用非同步事件管線、即時風控檢核與低延遲 SQL Server 帳務狀態持久化架構。
+              </p>
+            </div>
+          </div>
+          <div class="px-5 pb-5 pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80">
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-cyan-300">C#</span>
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-cyan-300">ASP.NET Core</span>
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-zinc-300">SQL Server</span>
+            </div>
+            <span class="text-xs text-cyan-400 pixel-font text-base">[LOW-LATENCY]</span>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article class="y2k-window rounded-sm flex flex-col justify-between group hover:border-amber-400/70 transition">
+          <div>
+            <div class="y2k-titlebar !bg-gradient-to-r !from-amber-950 !to-zinc-900">
+              <span class="text-amber-300 text-base">APP_03 // BOWLING_CV_TRACKER.PY</span>
+              <span class="text-xs px-1.5 py-0.2 bg-amber-500/20 border border-amber-400/40 text-amber-300">VISION</span>
+            </div>
+            <div class="p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-amber-300 transition">Bowling CV & Trajectory Analyzer</h3>
+                <span class="text-xs text-zinc-500">v0.9</span>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                結合電腦視覺與姿態骨架偵測的保齡球分析實驗專案。自動追蹤球道軌跡曲率、出手速度與進球角度，輔助動作微調與數據復盤。
+              </p>
+            </div>
+          </div>
+          <div class="px-5 pb-5 pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80">
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-amber-300">OpenCV</span>
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-amber-300">Pose Estimation</span>
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-zinc-300">Python</span>
+            </div>
+            <span class="text-xs text-amber-400 pixel-font text-base">[SIDE_LAB]</span>
+          </div>
+        </article>
+
+        <!-- Project 4 -->
+        <article class="y2k-window rounded-sm flex flex-col justify-between group hover:border-purple-400/70 transition">
+          <div>
+            <div class="y2k-titlebar !bg-gradient-to-r !from-purple-950 !to-zinc-900">
+              <span class="text-purple-300 text-base">APP_04 // DIVIDEND_RADAR.VUE</span>
+              <span class="text-xs px-1.5 py-0.2 bg-purple-500/20 border border-purple-400/40 text-purple-300">DATA</span>
+            </div>
+            <div class="p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-purple-300 transition">Open Data & Dividend Dashboard</h3>
+                <span class="text-xs text-zinc-500">v2.2</span>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                自動化政府與交易所公開資料擷取與股息殖利率追蹤儀表板。整合歷史配息穩定度分析、現金流預估與即時市場異常通知。
+              </p>
+            </div>
+          </div>
+          <div class="px-5 pb-5 pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80">
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-purple-300">Vue.js 3</span>
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-purple-300">ETL Pipeline</span>
+              <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-zinc-300">Tailwind</span>
+            </div>
+            <span class="text-xs text-purple-400 pixel-font text-base">[LIVE_FEED]</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         BLOCK 3: 座右銘 (MOTTO)
+         ================================================================= -->
+    <section id="motto" data-ambient="245,158,11" data-label="SEC_03: MOTTO" class="scroll-mt-24">
+      <div class="y2k-window rounded-sm border-amber-500/50 relative overflow-hidden">
+        <div class="y2k-titlebar !bg-gradient-to-r !from-amber-950/90 !via-zinc-900 !to-amber-950/90">
+          <span class="text-amber-300 text-lg">⚡ SYSTEM_CORE_MANIFESTO.TXT</span>
+          <span class="text-xs text-amber-400/80">READ-ONLY</span>
+        </div>
+
+        <div class="px-6 py-14 sm:px-14 sm:py-20 text-center relative">
+          <div class="pixel-font text-amber-500/40 text-4xl sm:text-6xl mb-4 tracking-widest">
+            &lt;&lt; PHILOSOPHY &gt;&gt;
+          </div>
+
+          <blockquote class="max-w-3xl mx-auto space-y-5">
+            <p class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 drop-shadow-[0_0_24px_rgba(245,158,11,0.3)] leading-tight">
+              “Stay curious, build clean systems, and brew good coffee.”
+            </p>
+            <p class="text-base sm:text-xl text-zinc-300 font-medium tracking-wider pt-2">
+              「保持好奇，打造純粹的系統，沖一杯好咖啡。」
+            </p>
+          </blockquote>
+
+          <div class="mt-8 flex items-center justify-center gap-3 text-xs text-amber-400/80">
+            <span class="h-px w-12 bg-amber-500/40"></span>
+            <span>THOMAS WEI // TAICHUNG</span>
+            <span class="h-px w-12 bg-amber-500/40"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         BLOCK 4: 看過的書單 (STRIPE PRESS INSPIRED 3D BOOKSHELF)
+         ================================================================= -->
+    <section id="bookshelf" data-ambient="99,102,241" data-label="SEC_04: LIBRARY_3D" class="scroll-mt-24 space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-2 border-zinc-800 pb-3 gap-2">
+        <div>
+          <div class="text-xs text-indigo-400 tracking-widest uppercase">// ARCHIVE: PRESS_EDITION_LIBRARY (STRIPE.PRESS INSPIRED)</div>
+          <h2 class="text-2xl sm:text-4xl font-black text-white mt-1">看過的書單 <span class="pixel-font text-indigo-400 font-normal text-2xl sm:text-3xl">[3D_BOOKSHELF]</span></h2>
+        </div>
+        <div class="text-xs text-amber-300 bg-amber-950/50 border border-amber-500/40 px-3 py-1">
+          👆 點擊任一本書，開啟 3D 旋轉與翻頁檢視
+        </div>
+      </div>
+
+      <!-- Horizontal Shelf Container -->
+      <div class="y2k-window p-6 sm:p-10 rounded-sm">
+        <div class="bookshelf-row grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 sm:gap-5 items-end pt-4 pb-6">
+          <div id="bookshelf-grid" class="contents"></div>
+        </div>
+
+        <!-- Tactile Metallic Shelf Ledge -->
+        <div class="h-4 w-full bg-gradient-to-b from-zinc-700 via-zinc-800 to-zinc-950 border-t border-zinc-500 shadow-[0_14px_28px_rgba(0,0,0,0.9)] rounded-xs"></div>
+        <div class="mt-3 flex flex-wrap items-center justify-between text-xs text-zinc-400 gap-2">
+          <span>EDITION: HARDCOVER METALLIC FOIL SERIES</span>
+          <span>6 VOLUMES CATALOGED // CLICK ANY COVER TO INSPECT IN 3D</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         BLOCK 5: 電影清單 (RETRO 2000s JUKEBOX / COVER FLOW - 10 FILMS)
+         ================================================================= -->
+    <section id="cinema" data-ambient="244,63,94" data-label="SEC_05: JUKEBOX_CINEMA" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-2 border-zinc-800 pb-3 gap-2">
+        <div>
+          <div class="text-xs text-rose-400 tracking-widest uppercase">// MEDIA_CHANGER: JUKEBOX_OS_2000</div>
+          <h2 class="text-2xl sm:text-4xl font-black text-white mt-1">電影清單 <span class="pixel-font text-rose-400 font-normal text-2xl sm:text-3xl">[RETRO_JUKEBOX]</span></h2>
+        </div>
+        <div class="text-xs text-rose-300">點擊海報、左右滑動或使用下方點歌機按鍵切換 10 部電影</div>
+      </div>
+
+      <!-- Retro Jukebox Chassis -->
+      <div class="y2k-window rounded-sm border-2 border-zinc-600 overflow-hidden bg-gradient-to-b from-zinc-900 via-zinc-950 to-black">
+        <!-- Top Jukebox Chrome Header & Equalizer -->
+        <div class="bg-gradient-to-r from-zinc-900 via-rose-950/60 to-zinc-900 border-b-2 border-zinc-700 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="inline-block w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] animate-pulse"></span>
+            <span class="pixel-font text-xl sm:text-2xl text-rose-300 tracking-widest">CYBER-JUKEBOX // DISC CHANGER [10 DISCS]</span>
+          </div>
+
+          <!-- Animated Retro Visualizer Bars -->
+          <div class="flex items-end gap-1 h-5 px-3 py-1 bg-black border border-zinc-800" aria-hidden="true">
+            <div class="eq-bar" style="animation-delay: 0.0s; background:#f43f5e;"></div>
+            <div class="eq-bar" style="animation-delay: 0.2s; background:#fb7185;"></div>
+            <div class="eq-bar" style="animation-delay: 0.4s; background:#38bdf8;"></div>
+            <div class="eq-bar" style="animation-delay: 0.1s; background:#f59e0b;"></div>
+            <div class="eq-bar" style="animation-delay: 0.35s; background:#34d399;"></div>
+            <div class="eq-bar" style="animation-delay: 0.15s; background:#f43f5e;"></div>
+          </div>
+        </div>
+
+        <!-- 3D Cover-Flow / Jukebox Album Flip Display -->
+        <div class="relative h-[385px] sm:h-[435px] w-full overflow-hidden jukebox-stage select-none" id="jukebox-carousel">
+          <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-rose-500/10 via-transparent to-transparent pointer-events-none"></div>
+          <div id="jukebox-cards-container" class="relative w-full h-full"></div>
+        </div>
+
+        <!-- Jukebox VFD Digital Readout & Physical Control Deck -->
+        <div class="border-t-2 border-zinc-700 bg-zinc-950 p-4 sm:p-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- VFD Glowing Display Screen -->
+            <div class="lg:col-span-8 bg-black border-2 border-zinc-700 p-4 shadow-[inset_0_0_20px_rgba(244,63,94,0.18)]">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-rose-400 mb-1">
+                <span id="movie-slot-code" class="pixel-font text-lg">TRACK [01 / 10]</span>
+                <span id="movie-meta" class="px-2 py-0.5 bg-rose-950/60 border border-rose-500/30">2010 • SCI-FI / THRILLER</span>
+              </div>
+              <h3 id="movie-title" class="text-xl sm:text-2xl font-black text-white tracking-wide">
+                Inception 全面啟動
+              </h3>
+              <p id="movie-director" class="text-xs text-cyan-300 mt-1">
+                DIR: Christopher Nolan
+              </p>
+              <p id="movie-note" class="text-xs sm:text-sm text-zinc-300 mt-2.5 leading-relaxed">
+                在多層夢境與潛意識迷宮中穿梭的燒腦經典，精密的時間結構與陀螺意象令人難忘。
+              </p>
+            </div>
+
+            <!-- Physical Jukebox Buttons -->
+            <div class="lg:col-span-4 flex flex-col gap-3">
+              <div class="grid grid-cols-3 gap-2">
+                <button id="jb-prev" class="y2k-btn py-3 px-2 text-center font-bold text-xs sm:text-sm text-cyan-300">
+                  ◀ PREV
+                </button>
+                <button id="jb-random" class="y2k-btn py-3 px-2 text-center font-bold text-xs sm:text-sm text-amber-300">
+                  🎲 SHUFFLE
+                </button>
+                <button id="jb-next" class="y2k-btn py-3 px-2 text-center font-bold text-xs sm:text-sm text-cyan-300">
+                  NEXT ▶
+                </button>
+              </div>
+              <!-- Quick Track Number Buttons (01 - 10) -->
+              <div id="jb-track-dots" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Retro Footer -->
+  <footer class="relative z-10 border-t-2 border-zinc-800 bg-black/95 py-8 text-center text-xs text-zinc-500 space-y-2">
+    <div class="pixel-font text-lg text-zinc-400">
+      BEST VIEWED AT 1024x768 OR HIGHER // BUILT WITH PURE CODE & COFFEE BY THOMAS WEI
+    </div>
+    <div>© 2000–2026 THOMAS WEI. ALL RIGHTS RESERVED. TAICHUNG, TAIWAN.</div>
+  </footer>
+
+  <!-- =================================================================
+       STRIPE PRESS INSPIRED 3D BOOK INTERACTIVE MODAL
+       ================================================================= -->
+  <div id="book-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="y2k-window w-full max-w-4xl rounded-sm overflow-hidden border-2 border-indigo-400/60 shadow-[0_0_60px_rgba(99,102,241,0.3)]">
+      <!-- Modal Top Bar -->
+      <div class="y2k-titlebar !bg-gradient-to-r !from-indigo-950 !via-zinc-900 !to-indigo-950">
+        <span id="modal-book-header" class="text-indigo-200 text-lg">3D_BOOK_INSPECTOR.EXE</span>
+        <button id="close-book-modal" class="y2k-btn px-2.5 py-0.5 text-xs text-rose-300 font-bold">✕ CLOSE [ESC]</button>
+      </div>
+
+      <div class="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-gradient-to-b from-zinc-950 to-black">
+        <!-- Left/Center: 3D Interactive Book Stage -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center">
+          <div class="book-stage-perspective py-6 flex items-center justify-center w-full">
+            <div id="book-3d-object" class="book-3d-assembly" style="transform: rotateX(8deg) rotateY(-26deg);">
+              <!-- Back Cover -->
+              <div class="book-face book-back-cover p-6 flex flex-col justify-between text-zinc-400">
+                <div class="text-xs tracking-widest uppercase border-b border-zinc-700 pb-2">PRESS EDITION</div>
+                <p id="book-3d-back-quote" class="text-xs leading-relaxed italic"></p>
+                <div class="text-[10px] font-mono text-zinc-500">ISBN 978-1-953953-00-1</div>
+              </div>
+
+              <!-- Spine -->
+              <div id="book-3d-spine" class="book-spine">
+                <span id="book-3d-spine-title" class="text-[11px] font-bold tracking-widest uppercase whitespace-nowrap" style="writing-mode: vertical-rl;"></span>
+              </div>
+
+              <!-- Page Block Thickness -->
+              <div class="book-pages-right"></div>
+              <div class="book-pages-top"></div>
+              <div class="book-pages-bottom"></div>
+
+              <!-- Inner Right Page (Revealed when opened) -->
+              <div class="book-inner-right-page p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <div class="text-[10px] uppercase tracking-widest text-zinc-400 border-b border-zinc-300 pb-1.5 mb-3 flex justify-between">
+                    <span>CONTENTS & SYNOPSIS</span>
+                    <span>CH. 01</span>
+                  </div>
+                  <h4 id="book-inner-title" class="font-serif font-bold text-base sm:text-lg text-zinc-900 leading-snug mb-1"></h4>
+                  <div id="book-inner-author" class="text-xs font-semibold text-indigo-700 mb-3"></div>
+                  <p id="book-inner-outline" class="text-xs sm:text-[13px] text-zinc-700 leading-relaxed font-sans"></p>
+                </div>
+                <div class="pt-3 border-t border-zinc-200 flex justify-between items-center text-[10px] text-zinc-400">
+                  <span>THOMAS WEI ARCHIVE</span>
+                  <span>PAGE 01</span>
+                </div>
+              </div>
+
+              <!-- Hinged Front Cover + Inside Left Page -->
+              <div id="book-front-hinge" class="book-front-hinge">
+                <div id="book-3d-front" class="book-front-outer foil-sheen overflow-hidden"></div>
+                <div class="book-front-inner p-5 sm:p-6 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10px] uppercase tracking-widest text-zinc-400 border-b border-zinc-300 pb-1.5 mb-4">
+                      EX LIBRIS // AUTHOR
+                    </div>
+                    <div class="text-xs text-zinc-500 uppercase tracking-wider mb-1">作者 / Author</div>
+                    <div id="book-left-author" class="text-base sm:text-lg font-bold text-zinc-900 mb-4"></div>
+                    <div class="text-xs text-zinc-500 uppercase tracking-wider mb-1">推薦關鍵字</div>
+                    <div id="book-left-tags" class="flex flex-wrap gap-1.5"></div>
+                  </div>
+                  <div class="text-[11px] italic text-zinc-500 border-t border-zinc-300 pt-3">
+                    “A timeless volume from Thomas Wei's personal shelf.”
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-xs text-zinc-400 text-center mt-2">
+            🖱️ 拖曳書籍可 360° 自由旋轉 ｜ 📖 點擊書籍或下方按鈕可翻開內頁
+          </div>
+        </div>
+
+        <!-- Right: Controls & Quick Metadata -->
+        <div class="lg:col-span-5 space-y-5 bg-zinc-900/80 border border-zinc-800 p-5 rounded-sm">
+          <div>
+            <span class="text-xs text-indigo-400 uppercase tracking-wider">SELECTED VOLUME</span>
+            <h3 id="panel-book-title" class="text-xl sm:text-2xl font-black text-white mt-1 leading-snug"></h3>
+            <p id="panel-book-author" class="text-sm text-amber-300 mt-1 font-semibold"></p>
+          </div>
+
+          <div class="bg-black/70 border border-zinc-800 p-3.5 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            <div class="text-[11px] text-zinc-500 uppercase mb-1">內容大綱 // SYNOPSIS</div>
+            <p id="panel-book-summary"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="toggle-flip-btn" class="y2k-btn py-2.5 px-3 text-xs sm:text-sm font-bold text-amber-300 col-span-2">
+              📖 翻開書頁 / 合上書本 (FLIP PAGE)
+            </button>
+            <button id="rotate-spine-btn" class="y2k-btn py-2 px-3 text-xs text-cyan-300">
+              🔄 檢視書背 (SPINE)
+            </button>
+            <button id="reset-angle-btn" class="y2k-btn py-2 px-3 text-xs text-zinc-200">
+              🧭 重設視角 (RESET)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. CURATED DATA: STRIPE PRESS STYLE BOOKS & 10 REQUESTED MOVIES
+       ===================================================================== */
+    const BOOKS_DATA = [
+      {
+        id: 'ddia',
+        title: 'Designing Data-Intensive Applications',
+        zhTitle: '資料密集型應用系統設計',
+        author: 'Martin Kleppmann',
+        spineColor: '#1e1b4b',
+        accentColor: '#818cf8',
+        textColor: '#eef2ff',
+        tags: ['分散式系統', '資料庫內核', '高可用架構'],
+        quote: 'Data systems engineering is the art of balancing reliability, scalability, and maintainability.',
+        outline: '深入剖析現代資料系統的底層基石：從儲存引擎（LSM-Tree、B-Tree）、資料編碼、複製與分區，到分散式交易與共識演算法。是建構高併發金融與交易系統必讀的系統架構聖經。',
+        pattern: 'grid'
+      },
+      {
+        id: 'pragmatic',
+        title: 'The Pragmatic Programmer',
+        zhTitle: '程式設計師修煉之道',
+        author: 'David Thomas & Andrew Hunt',
+        spineColor: '#064e3b',
+        accentColor: '#34d399',
+        textColor: '#ecfdf5',
+        tags: ['軟體工藝', 'DRY 原則', '正交設計'],
+        quote: 'Care about your craft. Why spend your life developing software unless you care about doing it well?',
+        outline: '探討從工匠精神到系統演進的實務心法。涵蓋正交性設計、曳光彈開發、契約式設計與避免破窗效應，提醒工程師在快速變動的技術浪潮中保持務實與好奇。',
+        pattern: 'circles'
+      },
+      {
+        id: 'clean-arch',
+        title: 'Clean Architecture',
+        zhTitle: '無瑕的程式碼：整潔的軟體設計與架構篇',
+        author: 'Robert C. Martin',
+        spineColor: '#172554',
+        accentColor: '#38bdf8',
+        textColor: '#f0f9ff',
+        tags: ['SOLID 原則', '領域邊界', '依賴反轉'],
+        quote: 'The goal of software architecture is to minimize the human resources required to build and maintain the required system.',
+        outline: '闡述軟體架構的核心目標在於隔離業務邏輯與外部框架細節。透過 SOLID 原則與同心圓分層邊界，讓系統在面對資料庫、UI 或外部介面替換時依然保持純粹與可測試性。',
+        pattern: 'lines'
+      },
+      {
+        id: 'psychology-money',
+        title: 'The Psychology of Money',
+        zhTitle: '致富心態',
+        author: 'Morgan Housel',
+        spineColor: '#451a03',
+        accentColor: '#fbbf24',
+        textColor: '#fffbeb',
+        tags: ['複利思維', '風險邊際', '行為財務'],
+        quote: 'Doing well with money has a little to do with how smart you are and a lot to do with how you behave.',
+        outline: '財務成功往往不取決於複雜的數學模型，而是人類面對貪婪、恐懼與不確定性的行為模式。本書透過 19 個故事揭示長期複利、安全邊際與「知足」在投資決策中的力量。',
+        pattern: 'waves'
+      },
+      {
+        id: 'shadows',
+        title: 'In Praise of Shadows',
+        zhTitle: '陰翳禮讚',
+        author: '谷崎潤一郎 (Jun’ichirō Tanizaki)',
+        spineColor: '#18181b',
+        accentColor: '#d4d4d8',
+        textColor: '#fafafa',
+        tags: ['日式美學', '光影層次', '極簡空間'],
+        quote: 'Beauty is not in the thing itself, but in the patterns of shadows, the light and the darkness.',
+        outline: '日本現代文學大師對東方美學的深刻隨筆。從傳統建築、漆器光澤到幽微光影，探討「留白」與「克制」如何創造深邃的空間感——這份美學也深深影響現代極簡介面設計。',
+        pattern: 'zen'
+      },
+      {
+        id: 'working-public',
+        title: 'Working in Public',
+        zhTitle: '公開協作：現代開源軟體的製作與維護',
+        author: 'Nadia Eghbal',
+        spineColor: '#4c0519',
+        accentColor: '#fb7185',
+        textColor: '#fff1f2',
+        tags: ['開源生態', '創作者經濟', '社群架構'],
+        quote: 'Modern open source looks less like a community barn-raising and more like solo creators maintaining public infrastructure.',
+        outline: '解析 GitHub 時代下開源軟體如何從早期的集體協作轉變為「獨立創作者維護公共基礎設施」的模式，探討維護者的注意力經濟、治理結構與永續發展。',
+        pattern: 'nodes'
+      }
+    ];
+
+    /* Exact 10 Requested Movies:
+       1. inception
+       2. interstellar
+       3. fight club
+       4. 極限返航 (The Martian)
+       5. 布達佩斯大飯店 (The Grand Budapest Hotel)
+       6. 沙丘一 (Dune: Part One)
+       7. 決殺令 (Django Unchained)
+       8. 刺激1995 (The Shawshank Redemption)
+       9. 綠色奇蹟 (The Green Mile)
+       10. 海上鋼琴師 (The Legend of 1900)
+    */
+    const MOVIES_DATA = [
+      {
+        id: 'inception',
+        title: 'Inception 全面啟動',
+        subtitle: 'YOUR MIND IS THE SCENE OF THE CRIME',
+        year: '2010',
+        genre: 'SCI-FI / THRILLER',
+        director: 'Christopher Nolan',
+        note: '在多層夢境與潛意識迷宮中穿梭的燒腦經典，精密的時間結構與旋轉陀螺意象令人難忘。',
+        bgTop: '#0f172a',
+        bgBottom: '#020617',
+        accent: '#38bdf8',
+        secondary: '#f59e0b',
+        artType: 'inception'
+      },
+      {
+        id: 'interstellar',
+        title: 'Interstellar 星際效應',
+        subtitle: 'MANKIND WAS BORN ON EARTH. IT WAS NEVER MEANT TO DIE HERE.',
+        year: '2014',
+        genre: 'SPACE / DRAMA',
+        director: 'Christopher Nolan',
+        note: '相對論時間膨脹、卡岡圖雅黑洞與跨越維度的親情引力，帶來壯闊而深情的宇宙史詩。',
+        bgTop: '#1c1917',
+        bgBottom: '#09090b',
+        accent: '#fbbf24',
+        secondary: '#38bdf8',
+        artType: 'interstellar'
+      },
+      {
+        id: 'fight-club',
+        title: 'Fight Club 鬥陣俱樂部',
+        subtitle: 'MISCHIEF. MAYHEM. SOAP.',
+        year: '1999',
+        genre: 'PSYCHOLOGICAL / DRAMA',
+        director: 'David Fincher',
+        note: '對現代消費主義與都市異化的尖銳反叛，在冷冽敘事與凌厲剪接中炸裂出令人震撼的轉折。',
+        bgTop: '#2a0812',
+        bgBottom: '#09090b',
+        accent: '#fb7185',
+        secondary: '#f4f4f5',
+        artType: 'fightclub'
+      },
+      {
+        id: 'martian',
+        title: '極限返航 The Martian',
+        subtitle: 'BRING HIM HOME',
+        year: '2015',
+        genre: 'SCI-FI / SURVIVAL',
+        director: 'Ridley Scott',
+        note: '馬克·瓦特尼受困火星後憑藉科學知識、種植馬鈴薯與幽默感求生的硬核樂觀生存記。',
+        bgTop: '#431407',
+        bgBottom: '#0c0a09',
+        accent: '#fb923c',
+        secondary: '#fde047',
+        artType: 'martian'
+      },
+      {
+        id: 'grand-budapest',
+        title: '布達佩斯大飯店 The Grand Budapest Hotel',
+        subtitle: 'A GREAT ACT OF FRIENDSHIP',
+        year: '2014',
+        genre: 'COMEDY / ADVENTURE',
+        director: 'Wes Anderson',
+        note: '對稱構圖、粉紅與紫羅蘭的復古明信片色調，在優雅禮儀與荒誕奇遇中訴說消逝的舊時代。',
+        bgTop: '#4a044e',
+        bgBottom: '#1e1b4b',
+        accent: '#f472b6',
+        secondary: '#fde68a',
+        artType: 'budapest'
+      },
+      {
+        id: 'dune-1',
+        title: '沙丘一 Dune: Part One',
+        subtitle: 'IT BEGINS',
+        year: '2021',
+        genre: 'EPIC SCI-FI',
+        director: 'Denis Villeneuve',
+        note: '厄拉科斯星球的金色沙海、巨型沙蟲與家族命運交織，構築出极具重量感的宏大宇宙序章。',
+        bgTop: '#451a03',
+        bgBottom: '#1c1917',
+        accent: '#f59e0b',
+        secondary: '#fed7aa',
+        artType: 'dune'
+      },
+      {
+        id: 'django',
+        title: '決殺令 Django Unchained',
+        subtitle: 'UNCHAINED. UNLEASHED.',
+        year: '2012',
+        genre: 'WESTERN / ACTION',
+        director: 'Quentin Tarantino',
+        note: '風格強烈的西部復仇傳奇，以張力十足的對白、鮮明色彩與配樂打造畅快淋漓的銀幕能量。',
+        bgTop: '#450a0a',
+        bgBottom: '#09090b',
+        accent: '#ef4444',
+        secondary: '#fbbf24',
+        artType: 'django'
+      },
+      {
+        id: 'shawshank',
+        title: '刺激1995 The Shawshank Redemption',
+        subtitle: 'FEAR CAN HOLD YOU PRISONER. HOPE CAN SET YOU FREE.',
+        year: '1994',
+        genre: 'DRAMA / CLASSIC',
+        director: 'Frank Darabont',
+        note: '安迪與瑞德在漫長鐵窗歲月中以耐心、智慧與信念守護自由，成為影史最動人的希望寓言。',
+        bgTop: '#082f49',
+        bgBottom: '#020617',
+        accent: '#38bdf8',
+        secondary: '#cbd5e1',
+        artType: 'shawshank'
+      },
+      {
+        id: 'green-mile',
+        title: '綠色奇蹟 The Green Mile',
+        subtitle: 'MIRACLES HAPPEN IN THE STRANGEST PLACES',
+        year: '1999',
+        genre: 'FANTASY / DRAMA',
+        director: 'Frank Darabont',
+        note: '死囚牢房「綠里」上的溫柔奇蹟，約翰·考菲純淨的靈魂與人性慈悲在幽微光影中深沉動人。',
+        bgTop: '#052e16',
+        bgBottom: '#030712',
+        accent: '#4ade80',
+        secondary: '#fde68a',
+        artType: 'greenmile'
+      },
+      {
+        id: 'legend-1900',
+        title: '海上鋼琴師 The Legend of 1900',
+        subtitle: 'HE NEVER SET FOOT ON LAND',
+        year: '1998',
+        genre: 'MUSIC / POETIC DRAMA',
+        director: 'Giuseppe Tornatore',
+        note: '在維吉尼亞號郵輪上出生、一生未曾踏上陸地的天才鋼琴師 1900，用八十八個琴鍵演奏整座海洋與靈魂。',
+        bgTop: '#172554',
+        bgBottom: '#09090b',
+        accent: '#93c5fd',
+        secondary: '#f8fafc',
+        artType: 'pianist'
+      }
+    ];
+
+    /* =====================================================================
+       2. SMOOTH SCROLL-DRIVEN AMBIENT BACKGROUND INTERPOLATION
+       ===================================================================== */
+    const sections = Array.from(document.querySelectorAll('section[data-ambient]'));
+    const sectionIndicator = document.getElementById('section-indicator');
+
+    let currentRGB = [0, 240, 255];
+    let targetRGB = [0, 240, 255];
+
+    function updateTargetColorFromScroll() {
+      const viewportCenter = window.scrollY + window.innerHeight * 0.45;
+      let activeSection = sections[0];
+
+      for (const sec of sections) {
+        if (viewportCenter >= sec.offsetTop - 120) {
+          activeSection = sec;
+        }
+      }
+
+      if (activeSection) {
+        targetRGB = activeSection.dataset.ambient.split(',').map(Number);
+        if (sectionIndicator && activeSection.dataset.label) {
+          sectionIndicator.textContent = activeSection.dataset.label;
+        }
+      }
+    }
+
+    function animateAmbientLoop() {
+      const ease = 0.055;
+      currentRGB[0] += (targetRGB[0] - currentRGB[0]) * ease;
+      currentRGB[1] += (targetRGB[1] - currentRGB[1]) * ease;
+      currentRGB[2] += (targetRGB[2] - currentRGB[2]) * ease;
+
+      document.documentElement.style.setProperty('--ambient-r', Math.round(currentRGB[0]));
+      document.documentElement.style.setProperty('--ambient-g', Math.round(currentRGB[1]));
+      document.documentElement.style.setProperty('--ambient-b', Math.round(currentRGB[2]));
+
+      requestAnimationFrame(animateAmbientLoop);
+    }
+
+    window.addEventListener('scroll', updateTargetColorFromScroll, { passive: true });
+    updateTargetColorFromScroll();
+    requestAnimationFrame(animateAmbientLoop);
+
+    /* =====================================================================
+       3. 2000s LIVE CLOCK
+       ===================================================================== */
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('y2k-clock').textContent = `${hh}:${mm}:${ss}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    /* =====================================================================
+       4. STRIPE PRESS STYLE COVER GENERATOR & 3D BOOK STAGE
+       ===================================================================== */
+    function buildBookCoverHTML(book, isLarge = false) {
+      let svgPattern = '';
+      const c = book.accentColor;
+
+      if (book.pattern === 'grid') {
+        svgPattern = `
+          <svg viewBox="0 0 200 260" class="absolute inset-0 w-full h-full opacity-35">
+            <g stroke="${c}" stroke-width="0.8" fill="none">
+              <rect x="24" y="24" width="152" height="212"/>
+              <line x1="24" y1="77" x2="176" y2="77"/>
+              <line x1="24" y1="130" x2="176" y2="130"/>
+              <line x1="24" y1="183" x2="176" y2="183"/>
+              <line x1="75" y1="24" x2="75" y2="236"/>
+              <line x1="125" y1="24" x2="125" y2="236"/>
+              <circle cx="100" cy="130" r="38" stroke-width="1.4"/>
+            </g>
+          </svg>`;
+      } else if (book.pattern === 'circles') {
+        svgPattern = `
+          <svg viewBox="0 0 200 260" class="absolute inset-0 w-full h-full opacity-35">
+            <g stroke="${c}" stroke-width="1.1" fill="none">
+              <circle cx="100" cy="135" r="24"/>
+              <circle cx="100" cy="135" r="44"/>
+              <circle cx="100" cy="135" r="64"/>
+              <circle cx="100" cy="135" r="84"/>
+            </g>
+          </svg>`;
+      } else if (book.pattern === 'lines') {
+        svgPattern = `
+          <svg viewBox="0 0 200 260" class="absolute inset-0 w-full h-full opacity-35">
+            <g stroke="${c}" stroke-width="1.2" fill="none">
+              <polygon points="100,45 170,130 100,215 30,130"/>
+              <polygon points="100,72 148,130 100,188 52,130"/>
+              <line x1="100" y1="20" x2="100" y2="240"/>
+            </g>
+          </svg>`;
+      } else if (book.pattern === 'waves') {
+        svgPattern = `
+          <svg viewBox="0 0 200 260" class="absolute inset-0 w-full h-full opacity-35">
+            <g stroke="${c}" stroke-width="1.2" fill="none">
+              <path d="M 15 110 Q 60 80 100 110 T 185 110"/>
+              <path d="M 15 130 Q 60 100 100 130 T 185 130"/>
+              <path d="M 15 150 Q 60 120 100 150 T 185 150"/>
+              <path d="M 15 170 Q 60 140 100 170 T 185 170"/>
+            </g>
+          </svg>`;
+      } else if (book.pattern === 'zen') {
+        svgPattern = `
+          <svg viewBox="0 0 200 260" class="absolute inset-0 w-full h-full opacity-30">
+            <circle cx="100" cy="130" r="54" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="280 40"/>
+          </svg>`;
+      } else {
+        svgPattern = `
+          <svg viewBox="0 0 200 260" class="absolute inset-0 w-full h-full opacity-35">
+            <g stroke="${c}" stroke-width="1" fill="${c}">
+              <circle cx="60" cy="105" r="4"/>
+              <circle cx="140" cy="105" r="4"/>
+              <circle cx="100" cy="155" r="5"/>
+              <circle cx="65" cy="190" r="3.5"/>
+              <circle cx="135" cy="190" r="3.5"/>
+              <line x1="60" y1="105" x2="140" y2="105"/>
+              <line x1="60" y1="105" x2="100" y2="155"/>
+              <line x1="140" y1="105" x2="100" y2="155"/>
+              <line x1="100" y1="155" x2="65" y2="190"/>
+              <line x1="100" y1="155" x2="135" y2="190"/>
+            </g>
+          </svg>`;
+      }
+
+      return `
+        <div class="w-full h-full relative flex flex-col justify-between p-4 sm:p-5 select-none"
+             style="background: linear-gradient(155deg, ${book.spineColor} 0%, #09090d 100%); color: ${book.textColor}; border: 1px solid rgba(255,255,255,0.18);">
+          ${svgPattern}
+          <div class="relative z-10 flex items-center justify-between text-[9px] tracking-[0.22em] uppercase opacity-80 border-b border-white/15 pb-1.5">
+            <span>PRESS // VOL</span>
+            <span style="color:${book.accentColor}">●</span>
+          </div>
+
+          <div class="relative z-10 my-auto py-2">
+            <div class="${isLarge ? 'text-lg sm:text-xl' : 'text-xs sm:text-sm'} font-black leading-snug tracking-tight" style="color: ${book.textColor};">
+              ${book.title}
+            </div>
+            <div class="mt-1.5 text-[11px] font-medium opacity-85" style="color: ${book.accentColor};">
+              ${book.zhTitle}
+            </div>
+          </div>
+
+          <div class="relative z-10 pt-2 border-t border-white/15 flex items-center justify-between text-[10px] tracking-wider opacity-90">
+            <span class="truncate">${book.author}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    const bookshelfGrid = document.getElementById('bookshelf-grid');
+    BOOKS_DATA.forEach((book) => {
+      const item = document.createElement('div');
+      item.className = 'shelf-book-item group flex flex-col items-center';
+      item.innerHTML = `
+        <div class="w-full aspect-[2/2.85] rounded-r-md rounded-l-xs shadow-[8px_12px_24px_rgba(0,0,0,0.85)] foil-sheen relative overflow-hidden">
+          <div class="absolute inset-y-0 left-2 w-[2px] bg-white/20 z-20"></div>
+          ${buildBookCoverHTML(book, false)}
+        </div>
+        <div class="mt-2.5 text-center w-full px-1">
+          <div class="text-xs font-bold text-zinc-200 truncate group-hover:text-indigo-300 transition">${book.zhTitle}</div>
+          <div class="text-[10px] text-zinc-400 truncate">${book.author}</div>
+        </div>
+      `;
+      item.addEventListener('click', () => open3DBookModal(book));
+      bookshelfGrid.appendChild(item);
+    });
+
+    // 3D Interactive Book Modal Logic
+    const bookModal = document.getElementById('book-modal');
+    const book3DObject = document.getElementById('book-3d-object');
+    const toggleFlipBtn = document.getElementById('toggle-flip-btn');
+    const rotateSpineBtn = document.getElementById('rotate-spine-btn');
+    const resetAngleBtn = document.getElementById('reset-angle-btn');
+    const closeBookModalBtn = document.getElementById('close-book-modal');
+
+    let rotX = 8;
+    let rotY = -26;
+    let isDraggingBook = false;
+    let dragMoved = false;
+    let startX = 0;
+    let startY = 0;
+    let isBookOpen = false;
+
+    function applyBookTransform() {
+      book3DObject.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    }
+
+    function setBookOpenState(open) {
+      isBookOpen = open;
+      if (isBookOpen) {
+        book3DObject.classList.add('is-open');
+        rotX = 4;
+        rotY = 14;
+        applyBookTransform();
+      } else {
+        book3DObject.classList.remove('is-open');
+      }
+    }
+
+    function open3DBookModal(book) {
+      document.getElementById('modal-book-header').textContent = `3D_BOOK_INSPECTOR.EXE // ${book.zhTitle}`;
+      document.getElementById('book-3d-front').innerHTML = buildBookCoverHTML(book, true);
+
+      const spineEl = document.getElementById('book-3d-spine');
+      spineEl.style.background = book.spineColor;
+      spineEl.style.color = book.textColor;
+      document.getElementById('book-3d-spine-title').textContent = book.title;
+
+      document.getElementById('book-3d-back-quote').textContent = `“${book.quote}”`;
+      document.getElementById('book-inner-title').textContent = `${book.title} (${book.zhTitle})`;
+      document.getElementById('book-inner-author').textContent = `作者：${book.author}`;
+      document.getElementById('book-inner-outline').textContent = book.outline;
+
+      document.getElementById('book-left-author').textContent = book.author;
+      document.getElementById('book-left-tags').innerHTML = book.tags
+        .map(t => `<span class="px-2 py-0.5 bg-zinc-200 text-zinc-800 text-[10px] font-semibold rounded-xs">${t}</span>`)
+        .join('');
+
+      document.getElementById('panel-book-title').textContent = `${book.zhTitle} — ${book.title}`;
+      document.getElementById('panel-book-author').textContent = `作者 (Author)：${book.author}`;
+      document.getElementById('panel-book-summary').textContent = book.outline;
+
+      rotX = 8;
+      rotY = -26;
+      setBookOpenState(false);
+      applyBookTransform();
+
+      bookModal.classList.remove('hidden');
+      bookModal.classList.add('flex');
+    }
+
+    function close3DBookModal() {
+      bookModal.classList.add('hidden');
+      bookModal.classList.remove('flex');
+    }
+
+    function onPointerDown(clientX, clientY) {
+      isDraggingBook = true;
+      dragMoved = false;
+      startX = clientX;
+      startY = clientY;
+    }
+
+    function onPointerMove(clientX, clientY) {
+      if (!isDraggingBook) return;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        dragMoved = true;
+      }
+      rotY += dx * 0.55;
+      rotX -= dy * 0.45;
+      rotX = Math.max(-45, Math.min(45, rotX));
+      startX = clientX;
+      startY = clientY;
+      applyBookTransform();
+    }
+
+    function onPointerUp() {
+      if (!isDraggingBook) return;
+      isDraggingBook = false;
+      if (!dragMoved) {
+        setBookOpenState(!isBookOpen);
+      }
+    }
+
+    book3DObject.addEventListener('mousedown', (e) => onPointerDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onPointerUp);
+
+    book3DObject.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (isDraggingBook && e.touches.length === 1) {
+        onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', onPointerUp);
+
+    toggleFlipBtn.addEventListener('click', () => setBookOpenState(!isBookOpen));
+    rotateSpineBtn.addEventListener('click', () => {
+      setBookOpenState(false);
+      rotX = 4;
+      rotY = 78;
+      applyBookTransform();
+    });
+    resetAngleBtn.addEventListener('click', () => {
+      setBookOpenState(false);
+      rotX = 8;
+      rotY = -26;
+      applyBookTransform();
+    });
+
+    closeBookModalBtn.addEventListener('click', close3DBookModal);
+    bookModal.addEventListener('click', (e) => {
+      if (e.target === bookModal) close3DBookModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !bookModal.classList.contains('hidden')) {
+        close3DBookModal();
+      }
+    });
+
+    /* =====================================================================
+       5. RETRO 2000s JUKEBOX MOVIE POSTERS (ALL 10 FILMS)
+       ===================================================================== */
+    const jukeboxContainer = document.getElementById('jukebox-cards-container');
+    const jbTrackDots = document.getElementById('jb-track-dots');
+    let currentMovieIdx = 0;
+
+    function renderPosterIllustration(movie) {
+      const a = movie.accent;
+      const s = movie.secondary;
+
+      switch (movie.artType) {
+        case 'inception':
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <defs>
+                <radialGradient id="incGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="${a}" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="${a}" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="110" cy="90" r="76" fill="url(#incGlow)"/>
+              <!-- Folding City / Dream Horizon -->
+              <rect x="25" y="102" width="170" height="48" fill="#090d16" stroke="${a}" stroke-width="1"/>
+              <rect x="42" y="74" width="18" height="28" fill="#1e293b" stroke="${a}" stroke-width="0.8"/>
+              <rect x="66" y="58" width="22" height="44" fill="#0f172a" stroke="${a}" stroke-width="0.8"/>
+              <rect x="132" y="64" width="20" height="38" fill="#1e293b" stroke="${a}" stroke-width="0.8"/>
+              <rect x="158" y="78" width="16" height="24" fill="#0f172a" stroke="${a}" stroke-width="0.8"/>
+              <!-- Spinning Totem Top -->
+              <polygon points="110,42 126,112 94,112" fill="${s}" fill-opacity="0.22" stroke="${s}" stroke-width="1.8"/>
+              <ellipse cx="110" cy="112" rx="16" ry="4.5" fill="none" stroke="${s}" stroke-width="1.5"/>
+              <line x1="110" y1="30" x2="110" y2="42" stroke="${s}" stroke-width="1.8"/>
+            </svg>`;
+        case 'interstellar':
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <circle cx="110" cy="90" r="68" fill="none" stroke="${s}" stroke-width="1" stroke-dasharray="2 5" opacity="0.5"/>
+              <!-- Accretion Disk & Black Hole -->
+              <ellipse cx="110" cy="90" rx="84" ry="22" transform="rotate(-18 110 90)" fill="none" stroke="${a}" stroke-width="4" opacity="0.65"/>
+              <ellipse cx="110" cy="90" rx="66" ry="15" transform="rotate(-18 110 90)" fill="none" stroke="#fffbeb" stroke-width="1.5"/>
+              <circle cx="110" cy="90" r="28" fill="#050505" stroke="${a}" stroke-width="2"/>
+              <path d="M 82 90 A 28 28 0 0 1 138 90" fill="none" stroke="${s}" stroke-width="2.5"/>
+            </svg>`;
+        case 'fightclub':
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <rect x="34" y="22" width="152" height="136" fill="none" stroke="${a}" stroke-width="1.5" stroke-dasharray="6 3"/>
+              <circle cx="110" cy="90" r="46" fill="none" stroke="${a}" stroke-width="2.5"/>
+              <line x1="68" y1="48" x2="152" y2="132" stroke="${s}" stroke-width="2"/>
+              <text x="110" y="98" text-anchor="middle" fill="${s}" font-size="26" font-weight="900" font-family="Cinzel, serif">SOAP</text>
+            </svg>`;
+        case 'martian':
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <!-- Martian Horizon & Dunes -->
+              <circle cx="110" cy="84" r="56" fill="#7c2d12" fill-opacity="0.45" stroke="${a}" stroke-width="1.5"/>
+              <path d="M 20 132 Q 70 105 115 126 T 200 118 L 200 175 L 20 175 Z" fill="#9a3412" fill-opacity="0.65"/>
+              <circle cx="154" cy="48" r="7" fill="${s}" opacity="0.85"/>
+              <!-- Astronaut Beacon -->
+              <circle cx="110" cy="116" r="5" fill="${s}"/>
+              <circle cx="110" cy="116" r="13" fill="none" stroke="${s}" stroke-width="1" opacity="0.7"/>
+            </svg>`;
+        case 'budapest':
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <!-- Symmetrical Grand Hotel Facade -->
+              <rect x="44" y="42" width="132" height="114" fill="#831843" fill-opacity="0.55" stroke="${s}" stroke-width="1.5"/>
+              <polygon points="36,42 110,16 184,42" fill="#be185d" stroke="${s}" stroke-width="1.5"/>
+              <rect x="96" y="106" width="28" height="50" fill="#3b0764" stroke="${s}" stroke-width="1.2"/>
+              <rect x="62" y="64" width="18" height="24" fill="${s}" fill-opacity="0.25" stroke="${s}" stroke-width="1"/>
+              <rect x="101" y="64" width="18" height="24" fill="${s}" fill-opacity="0.25" stroke="${s}" stroke-width="1"/>
+              <rect x="140" y="64" width="18" height="24" fill="${s}" fill-opacity="0.25" stroke="${s}" stroke-width="1"/>
+              <line x1="110" y1="16" x2="110" y2="156" stroke="${a}" stroke-width="0.8" stroke-dasharray="3 3"/>
+            </svg>`;
+        case 'dune':
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <!-- Blazing Desert Sun & Sweeping Dunes -->
+              <circle cx="110" cy="62" r="30" fill="${a}" fill-opacity="0.3" stroke="${s}" stroke-width="1.5"/>
+              <path d="M 10 112 Q 80 86 210 124 L 210 180 L 10 180 Z" fill="#b45309" fill-opacity="0.55"/>
+              <path d="M 10 136 Q 125 112 210 148 L 210 180 L 10 180 Z" fill="#78350f" fill-opacity="0.8"/>
+              <path d="M 45 138 Q 110 122 175 138" fill="none" stroke="${s}" stroke-width="1.5" stroke-dasharray="5 3"/>
+            </svg>`;
+        case 'django':
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <!-- Crossed Frontier Motif & Star -->
+              <polygon points="110,24 121,54 153,54 127,73 137,104 110,85 83,104 93,73 67,54 99,54" fill="${s}" fill-opacity="0.25" stroke="${s}" stroke-width="1.6"/>
+              <line x1="42" y1="138" x2="178" y2="102" stroke="${a}" stroke-width="2.5"/>
+              <line x1="42" y1="102" x2="178" y2="138" stroke="${a}" stroke-width="2.5"/>
+            </svg>`;
+        case 'shawshank':
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <!-- Prison Cell Bars & Shaft of Hope Light -->
+              <rect x="64" y="24" width="92" height="128" fill="#0c4a6e" fill-opacity="0.35" stroke="${s}" stroke-width="1.5"/>
+              <line x1="87" y1="24" x2="87" y2="152" stroke="${s}" stroke-width="2"/>
+              <line x1="110" y1="24" x2="110" y2="152" stroke="${s}" stroke-width="2"/>
+              <line x1="133" y1="24" x2="133" y2="152" stroke="${s}" stroke-width="2"/>
+              <polygon points="110,36 168,152 52,152" fill="${a}" fill-opacity="0.16"/>
+              <circle cx="110" cy="52" r="10" fill="${a}" opacity="0.8"/>
+            </svg>`;
+        case 'greenmile':
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <!-- The Green Mile Corridor -->
+              <polygon points="88,36 132,36 176,166 44,166" fill="#14532d" fill-opacity="0.45" stroke="${a}" stroke-width="1.8"/>
+              <line x1="110" y1="36" x2="110" y2="166" stroke="${a}" stroke-width="1" stroke-dasharray="6 6"/>
+              <circle cx="110" cy="96" r="14" fill="${s}" fill-opacity="0.35" stroke="${s}" stroke-width="1.5"/>
+              <circle cx="110" cy="96" r="5" fill="${s}"/>
+            </svg>`;
+        case 'pianist':
+        default:
+          return `
+            <svg viewBox="0 0 220 180" class="w-full h-full">
+              <!-- Ocean Waves & Piano Keys -->
+              <path d="M 15 112 Q 55 96 95 112 T 175 112 T 210 108" fill="none" stroke="${a}" stroke-width="2"/>
+              <path d="M 15 128 Q 55 114 95 128 T 175 128 T 210 124" fill="none" stroke="${s}" stroke-width="1.2" opacity="0.7"/>
+              <!-- Piano Keyboard Strip -->
+              <rect x="38" y="42" width="144" height="36" fill="#f8fafc" stroke="#09090b" stroke-width="1.5"/>
+              <rect x="52" y="42" width="10" height="22" fill="#09090b"/>
+              <rect x="70" y="42" width="10" height="22" fill="#09090b"/>
+              <rect x="106" y="42" width="10" height="22" fill="#09090b"/>
+              <rect x="124" y="42" width="10" height="22" fill="#09090b"/>
+              <rect x="142" y="42" width="10" height="22" fill="#09090b"/>
+            </svg>`;
+      }
+    }
+
+    function buildTheatricalPosterHTML(movie, index) {
+      return `
+        <div class="w-full h-full flex flex-col justify-between p-3.5 relative overflow-hidden rounded-[6px] border-2 border-white/25"
+             style="background: linear-gradient(170deg, ${movie.bgTop} 0%, ${movie.bgBottom} 100%);">
+          <!-- Inner Vintage Theatrical Border -->
+          <div class="absolute inset-1.5 border border-white/15 rounded-[4px] pointer-events-none"></div>
+
+          <!-- Top Billing Header -->
+          <div class="relative z-10 flex items-center justify-between text-[9px] tracking-[0.2em] uppercase text-white/75 border-b border-white/15 pb-1">
+            <span>DISC #${String(index + 1).padStart(2, '0')}</span>
+            <span style="color:${movie.accent}; font-weight:700;">${movie.year}</span>
+          </div>
+
+          <!-- Center Poster Artwork -->
+          <div class="relative z-10 my-1 flex-1 flex items-center justify-center overflow-hidden">
+            ${renderPosterIllustration(movie)}
+          </div>
+
+          <!-- Bottom Theatrical Title Block -->
+          <div class="relative z-10 text-center bg-black/70 backdrop-blur-xs px-2 py-2 border border-white/15 rounded-[3px]">
+            <div class="text-[8px] tracking-[0.16em] uppercase mb-0.5 truncate" style="color:${movie.secondary};">
+              ${movie.subtitle}
+            </div>
+            <div class="poster-serif text-xs sm:text-sm font-black text-white leading-snug tracking-wide">
+              ${movie.title}
+            </div>
+            <div class="text-[9px] text-zinc-400 mt-0.5 truncate">
+              ${movie.director}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Populate all 10 Movie Poster Cards and 10 Jukebox Track Buttons
+    MOVIES_DATA.forEach((movie, idx) => {
+      const card = document.createElement('div');
+      card.className = 'jukebox-card';
+      card.innerHTML = buildTheatricalPosterHTML(movie, idx);
+      card.addEventListener('click', () => {
+        currentMovieIdx = idx;
+        renderJukebox();
+      });
+      jukeboxContainer.appendChild(card);
+
+      const dotBtn = document.createElement('button');
+      dotBtn.className = 'y2k-btn py-1.5 text-xs font-bold pixel-font text-base';
+      dotBtn.textContent = String(idx + 1).padStart(2, '0');
+      dotBtn.addEventListener('click', () => {
+        currentMovieIdx = idx;
+        renderJukebox();
+      });
+      jbTrackDots.appendChild(dotBtn);
+    });
+
+    function renderJukebox() {
+      const cards = jukeboxContainer.querySelectorAll('.jukebox-card');
+      const dotButtons = jbTrackDots.querySelectorAll('button');
+      const total = MOVIES_DATA.length;
+
+      cards.forEach((card, idx) => {
+        let offset = idx - currentMovieIdx;
+        if (offset > Math.floor(total / 2)) offset -= total;
+        if (offset < -Math.floor(total / 2)) offset += total;
+
+        const absOffset = Math.abs(offset);
+        const translateX = offset * 138;
+        const translateZ = -absOffset * 105;
+        const rotateY = offset === 0 ? 0 : (offset > 0 ? -36 : 36);
+        const scale = offset === 0 ? 1.06 : Math.max(0.72, 1 - absOffset * 0.11);
+
+        card.style.transform = `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+        card.style.zIndex = 20 - absOffset;
+        card.style.opacity = absOffset > 3 ? 0 : (1 - absOffset * 0.18);
+        card.style.filter = offset === 0 ? 'brightness(1.08)' : 'brightness(0.55)';
+      });
+
+      dotButtons.forEach((btn, idx) => {
+        if (idx === currentMovieIdx) {
+          btn.style.background = '#e11d48';
+          btn.style.color = '#ffffff';
+        } else {
+          btn.style.background = '#1e293b';
+          btn.style.color = '#cbd5e1';
+        }
+      });
+
+      const activeMovie = MOVIES_DATA[currentMovieIdx];
+      document.getElementById('movie-slot-code').textContent = `TRACK [${String(currentMovieIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}] // PLAYING`;
+      document.getElementById('movie-meta').textContent = `${activeMovie.year} • ${activeMovie.genre}`;
+      document.getElementById('movie-title').textContent = activeMovie.title;
+      document.getElementById('movie-director').textContent = `DIR: ${activeMovie.director}`;
+      document.getElementById('movie-note').textContent = activeMovie.note;
+    }
+
+    document.getElementById('jb-prev').addEventListener('click', () => {
+      currentMovieIdx = (currentMovieIdx - 1 + MOVIES_DATA.length) % MOVIES_DATA.length;
+      renderJukebox();
+    });
+
+    document.getElementById('jb-next').addEventListener('click', () => {
+      currentMovieIdx = (currentMovieIdx + 1) % MOVIES_DATA.length;
+      renderJukebox();
+    });
+
+    document.getElementById('jb-random').addEventListener('click', () => {
+      let nextIdx = currentMovieIdx;
+      while (nextIdx === currentMovieIdx) {
+        nextIdx = Math.floor(Math.random() * MOVIES_DATA.length);
+      }
+      currentMovieIdx = nextIdx;
+      renderJukebox();
+    });
+
+    let jbTouchStartX = 0;
+    const jukeboxCarousel = document.getElementById('jukebox-carousel');
+    jukeboxCarousel.addEventListener('touchstart', (e) => {
+      jbTouchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    jukeboxCarousel.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - jbTouchStartX;
+      if (Math.abs(dx) > 35) {
+        if (dx < 0) {
+          currentMovieIdx = (currentMovieIdx + 1) % MOVIES_DATA.length;
+        } else {
+          currentMovieIdx = (currentMovieIdx - 1 + MOVIES_DATA.length) % MOVIES_DATA.length;
+        }
+        renderJukebox();
+      }
+    });
+
+    renderJukebox();
+  </script>
+</body>
+</html>
