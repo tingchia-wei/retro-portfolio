@@ -347,9 +347,17 @@
     /* =========================================================
        2000s RETRO JUKEBOX / COVER FLOW MOVIE CAROUSEL
        ========================================================= */
-    .jukebox-stage {
+    .jukebox-stage,
+    #jukebox-cards-container {
       perspective: 1350px;
       transform-style: preserve-3d;
+    }
+    .jukebox-stage {
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    .jukebox-stage.is-dragging {
+      cursor: grabbing;
     }
 
     .jukebox-card {
@@ -364,6 +372,12 @@
       cursor: pointer;
       border-radius: 6px;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.9);
+      will-change: transform, opacity, filter;
+      -webkit-user-drag: none;
+    }
+    .jukebox-stage.is-dragging .jukebox-card {
+      transition: none !important;
+      cursor: grabbing;
     }
     @media (min-width: 640px) {
       .jukebox-card {
@@ -374,16 +388,132 @@
       }
     }
 
+    /* Peeking Vinyl Record Behind Active Movie Album */
+    .jukebox-vinyl {
+      position: absolute;
+      top: 50%;
+      right: 6px;
+      width: 174px;
+      height: 174px;
+      margin-top: -87px;
+      border-radius: 9999px;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(0px) scale(0.9);
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+      filter: drop-shadow(10px 16px 24px rgba(0, 0, 0, 0.88));
+    }
+    @media (min-width: 640px) {
+      .jukebox-vinyl {
+        width: 204px;
+        height: 204px;
+        margin-top: -102px;
+      }
+    }
+    .jukebox-card.is-center .jukebox-vinyl {
+      opacity: 1;
+      transform: translateX(46px) scale(1);
+    }
+    @media (min-width: 640px) {
+      .jukebox-card.is-center .jukebox-vinyl {
+        transform: translateX(56px) scale(1);
+      }
+    }
+
+    .vinyl-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background:
+        radial-gradient(circle at center, #09090b 0 7%, transparent 7.5%),
+        repeating-radial-gradient(circle at center, #111318 0px, #111318 2px, #1f232d 3px, #0d0f14 4px);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: vinylSpin 4.2s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl-disc::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: conic-gradient(
+        from 25deg,
+        transparent 0deg,
+        rgba(255, 255, 255, 0.14) 35deg,
+        transparent 75deg,
+        transparent 180deg,
+        rgba(255, 255, 255, 0.12) 215deg,
+        transparent 255deg
+      );
+      pointer-events: none;
+    }
+    .jukebox-card.is-center.is-spinning .vinyl-disc {
+      animation-play-state: running;
+    }
+
+    .ost-mini-disc {
+      display: inline-block;
+      animation: vinylSpin 3s linear infinite;
+      animation-play-state: paused;
+    }
+    .ost-mini-disc.is-spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     /* Jukebox Equalizer Bars */
     .eq-bar {
       width: 4px;
+      height: 4px;
+      opacity: 0.35;
       background: #38bdf8;
       border-radius: 1px;
-      animation: eqBounce 0.9s ease-in-out infinite alternate;
+      animation: eqBounce 0.65s ease-in-out infinite alternate;
+      animation-play-state: paused;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+    #jb-equalizer.is-playing .eq-bar {
+      animation-play-state: running;
     }
     @keyframes eqBounce {
       0% { height: 4px; opacity: 0.45; }
       100% { height: 18px; opacity: 1; }
+    }
+
+    /* Retro Range Input for Volume */
+    .y2k-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #09090b;
+      border: 1px solid #3f3f46;
+      height: 8px;
+      cursor: pointer;
+    }
+    .y2k-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 16px;
+      background: #f43f5e;
+      border: 1px solid #fecdd3;
+      cursor: pointer;
+    }
+    .y2k-range::-moz-range-thumb {
+      width: 12px;
+      height: 16px;
+      background: #f43f5e;
+      border: 1px solid #fecdd3;
+      border-radius: 0;
+      cursor: pointer;
     }
 
     /* Custom Scrollbar (2000s Style) */
@@ -763,7 +893,7 @@
           <div class="text-xs text-rose-400 tracking-widest uppercase">// MEDIA_CHANGER: JUKEBOX_OS_2000</div>
           <h2 class="text-2xl sm:text-4xl font-black text-white mt-1">電影清單 <span class="pixel-font text-rose-400 font-normal text-2xl sm:text-3xl">[RETRO_JUKEBOX]</span></h2>
         </div>
-        <div class="text-xs text-rose-300">點擊海報、左右滑動或使用下方點歌機按鍵切換 10 部電影</div>
+        <div class="text-xs text-rose-300">🖱️ 滑鼠拖曳滑動、點擊海報或使用點歌機按鍵切換 10 部電影與原聲帶配樂</div>
       </div>
 
       <!-- Retro Jukebox Chassis -->
@@ -771,60 +901,119 @@
         <!-- Top Jukebox Chrome Header & Equalizer -->
         <div class="bg-gradient-to-r from-zinc-900 via-rose-950/60 to-zinc-900 border-b-2 border-zinc-700 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <span class="inline-block w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] animate-pulse"></span>
-            <span class="pixel-font text-xl sm:text-2xl text-rose-300 tracking-widest">CYBER-JUKEBOX // DISC CHANGER [10 DISCS]</span>
+            <span id="jb-led-dot" class="inline-block w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] animate-pulse"></span>
+            <span class="pixel-font text-xl sm:text-2xl text-rose-300 tracking-widest">CYBER-JUKEBOX // OST CHANGER [10 DISCS]</span>
           </div>
 
-          <!-- Animated Retro Visualizer Bars -->
-          <div class="flex items-end gap-1 h-5 px-3 py-1 bg-black border border-zinc-800" aria-hidden="true">
-            <div class="eq-bar" style="animation-delay: 0.0s; background:#f43f5e;"></div>
-            <div class="eq-bar" style="animation-delay: 0.2s; background:#fb7185;"></div>
-            <div class="eq-bar" style="animation-delay: 0.4s; background:#38bdf8;"></div>
-            <div class="eq-bar" style="animation-delay: 0.1s; background:#f59e0b;"></div>
-            <div class="eq-bar" style="animation-delay: 0.35s; background:#34d399;"></div>
-            <div class="eq-bar" style="animation-delay: 0.15s; background:#f43f5e;"></div>
+          <!-- Audio Status & Animated Retro Visualizer Bars -->
+          <div class="flex items-center gap-2.5">
+            <span id="jb-audio-badge" class="pixel-font text-sm sm:text-base px-2 py-0.5 bg-black border border-zinc-700 text-amber-300 tracking-wider">
+              AUDIO: STANDBY
+            </span>
+            <div id="jb-equalizer" class="flex items-end gap-1 h-6 px-3 py-1 bg-black border border-zinc-800" aria-hidden="true">
+              <div class="eq-bar" style="animation-delay: 0.0s; background:#f43f5e;"></div>
+              <div class="eq-bar" style="animation-delay: 0.2s; background:#fb7185;"></div>
+              <div class="eq-bar" style="animation-delay: 0.4s; background:#38bdf8;"></div>
+              <div class="eq-bar" style="animation-delay: 0.1s; background:#f59e0b;"></div>
+              <div class="eq-bar" style="animation-delay: 0.35s; background:#34d399;"></div>
+              <div class="eq-bar" style="animation-delay: 0.15s; background:#f43f5e;"></div>
+            </div>
           </div>
         </div>
 
         <!-- 3D Cover-Flow / Jukebox Album Flip Display -->
-        <div class="relative h-[385px] sm:h-[435px] w-full overflow-hidden jukebox-stage select-none" id="jukebox-carousel">
+        <div class="relative h-[400px] sm:h-[450px] w-full overflow-hidden jukebox-stage select-none" id="jukebox-carousel">
           <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-rose-500/10 via-transparent to-transparent pointer-events-none"></div>
           <div id="jukebox-cards-container" class="relative w-full h-full"></div>
+
+          <!-- Subtle Drag Gesture Hint Bar -->
+          <div class="absolute bottom-2.5 inset-x-0 flex justify-center pointer-events-none z-30">
+            <span class="px-3 py-0.5 bg-black/80 border border-zinc-700/80 text-[11px] text-zinc-300 tracking-wider backdrop-blur-xs">
+              ◀ 滑鼠按住左右拖曳滑動專輯 ｜ 點擊中央海報播放／暫停配樂 ▶
+            </span>
+          </div>
         </div>
 
         <!-- Jukebox VFD Digital Readout & Physical Control Deck -->
         <div class="border-t-2 border-zinc-700 bg-zinc-950 p-4 sm:p-6">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             <!-- VFD Glowing Display Screen -->
-            <div class="lg:col-span-8 bg-black border-2 border-zinc-700 p-4 shadow-[inset_0_0_20px_rgba(244,63,94,0.18)]">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-rose-400 mb-1">
-                <span id="movie-slot-code" class="pixel-font text-lg">TRACK [01 / 10]</span>
-                <span id="movie-meta" class="px-2 py-0.5 bg-rose-950/60 border border-rose-500/30">2010 • SCI-FI / THRILLER</span>
+            <div class="lg:col-span-8 bg-black border-2 border-zinc-700 p-4 shadow-[inset_0_0_20px_rgba(244,63,94,0.18)] flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-rose-400 mb-1">
+                  <span id="movie-slot-code" class="pixel-font text-lg">TRACK [01 / 10]</span>
+                  <span id="movie-meta" class="px-2 py-0.5 bg-rose-950/60 border border-rose-500/30">2010 • SCI-FI / THRILLER</span>
+                </div>
+                <h3 id="movie-title" class="text-xl sm:text-2xl font-black text-white tracking-wide">
+                  Inception 全面啟動
+                </h3>
+                <p id="movie-director" class="text-xs text-cyan-300 mt-1">
+                  DIR: Christopher Nolan
+                </p>
+                <p id="movie-note" class="text-xs sm:text-sm text-zinc-300 mt-2 leading-relaxed">
+                  在多層夢境與潛意識迷宮中穿梭的燒腦經典，精密的時間結構與陀螺意象令人難忘。
+                </p>
               </div>
-              <h3 id="movie-title" class="text-xl sm:text-2xl font-black text-white tracking-wide">
-                Inception 全面啟動
-              </h3>
-              <p id="movie-director" class="text-xs text-cyan-300 mt-1">
-                DIR: Christopher Nolan
-              </p>
-              <p id="movie-note" class="text-xs sm:text-sm text-zinc-300 mt-2.5 leading-relaxed">
-                在多層夢境與潛意識迷宮中穿梭的燒腦經典，精密的時間結構與陀螺意象令人難忘。
-              </p>
+
+              <!-- OST Soundtrack VFD Sub-Deck -->
+              <div class="mt-1 pt-3 border-t border-zinc-800/90 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span id="ost-disc-icon" class="ost-mini-disc text-base select-none">💿</span>
+                    <div class="min-w-0">
+                      <div id="ost-track-title" class="text-xs sm:text-sm font-bold text-amber-300 truncate">
+                        ♪ Time — Hans Zimmer
+                      </div>
+                      <div id="ost-album-name" class="text-[11px] text-zinc-400 truncate">
+                        OST: Inception (Music from the Motion Picture)
+                      </div>
+                    </div>
+                  </div>
+                  <span id="ost-status-pill" class="pixel-font text-sm px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-zinc-300 shrink-0">
+                    READY [30s PREVIEW]
+                  </span>
+                </div>
+
+                <!-- Interactive Scrubbable Progress Bar -->
+                <div class="flex items-center gap-2.5">
+                  <div id="ost-progress-track" class="relative flex-1 h-2.5 bg-zinc-900 border border-zinc-700 cursor-pointer overflow-hidden group" title="點擊跳轉配樂進度">
+                    <div id="ost-progress-fill" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-cyan-400 w-0 transition-[width] duration-100"></div>
+                  </div>
+                  <span id="ost-time" class="pixel-font text-base text-emerald-400 tracking-wider w-20 text-right shrink-0">
+                    00:00 / 00:30
+                  </span>
+                </div>
+              </div>
             </div>
 
             <!-- Physical Jukebox Buttons -->
-            <div class="lg:col-span-4 flex flex-col gap-3">
+            <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+              <!-- Main Transport Controls -->
               <div class="grid grid-cols-3 gap-2">
-                <button id="jb-prev" class="y2k-btn py-3 px-2 text-center font-bold text-xs sm:text-sm text-cyan-300">
+                <button id="jb-prev" class="y2k-btn py-2.5 px-2 text-center font-bold text-xs sm:text-sm text-cyan-300">
                   ◀ PREV
                 </button>
-                <button id="jb-random" class="y2k-btn py-3 px-2 text-center font-bold text-xs sm:text-sm text-amber-300">
-                  🎲 SHUFFLE
+                <button id="jb-play-toggle" class="y2k-btn py-2.5 px-2 text-center font-bold text-xs sm:text-sm text-emerald-300 !bg-rose-950/80 !border-t-rose-400 !border-l-rose-400">
+                  ▶ PLAY
                 </button>
-                <button id="jb-next" class="y2k-btn py-3 px-2 text-center font-bold text-xs sm:text-sm text-cyan-300">
+                <button id="jb-next" class="y2k-btn py-2.5 px-2 text-center font-bold text-xs sm:text-sm text-cyan-300">
                   NEXT ▶
                 </button>
               </div>
+
+              <!-- Shuffle & Volume / Mute Bar -->
+              <div class="grid grid-cols-12 gap-2 items-center bg-black/80 border border-zinc-800 px-2.5 py-2">
+                <button id="jb-random" class="col-span-5 y2k-btn py-1.5 px-2 text-center font-bold text-xs text-amber-300">
+                  🎲 SHUFFLE
+                </button>
+                <button id="jb-mute-toggle" class="col-span-2 y2k-btn py-1.5 px-1 text-center text-xs text-cyan-300" title="靜音切換">
+                  🔊
+                </button>
+                <div class="col-span-5 flex items-center pl-1">
+                  <input id="jb-volume" type="range" min="0" max="100" value="75" class="y2k-range w-full" aria-label="配樂音量" />
+                </div>
+              </div>
+
               <!-- Quick Track Number Buttons (01 - 10) -->
               <div id="jb-track-dots" class="grid grid-cols-5 gap-1.5"></div>
             </div>
@@ -1058,7 +1247,15 @@
         bgBottom: '#020617',
         accent: '#38bdf8',
         secondary: '#f59e0b',
-        artType: 'inception'
+        artType: 'inception',
+        ost: {
+          trackId: 380350246,
+          trackName: 'Time',
+          artist: 'Hans Zimmer',
+          album: 'Inception (Music from the Motion Picture)',
+          query: 'Hans Zimmer Time Inception',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e0/1d/a4/e01da4a2-a75f-7ebf-9971-3d49e17efc57/mzaf_10500078769097048384.plus.aac.p.m4a'
+        }
       },
       {
         id: 'interstellar',
@@ -1072,7 +1269,15 @@
         bgBottom: '#09090b',
         accent: '#fbbf24',
         secondary: '#38bdf8',
-        artType: 'interstellar'
+        artType: 'interstellar',
+        ost: {
+          trackId: 1533984393,
+          trackName: 'Cornfield Chase',
+          artist: 'Hans Zimmer',
+          album: 'Interstellar (Original Motion Picture Soundtrack)',
+          query: 'Hans Zimmer Cornfield Chase Interstellar',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3a/ee/23/3aee2300-f6f7-a006-e20f-28092e814cbe/mzaf_1624587954644600228.plus.aac.p.m4a'
+        }
       },
       {
         id: 'fight-club',
@@ -1086,7 +1291,15 @@
         bgBottom: '#09090b',
         accent: '#fb7185',
         secondary: '#f4f4f5',
-        artType: 'fightclub'
+        artType: 'fightclub',
+        ost: {
+          trackId: 1027465608,
+          trackName: 'Where Is My Mind?',
+          artist: 'Pixies',
+          album: 'Fight Club (Ending Theme) / Surfer Rosa',
+          query: 'Pixies Where Is My Mind',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fe/03/d0/fe03d057-de23-fd05-cff8-f0ae5eb1cb99/mzaf_18018835550092786771.plus.aac.p.m4a'
+        }
       },
       {
         id: 'martian',
@@ -1100,7 +1313,15 @@
         bgBottom: '#0c0a09',
         accent: '#fb923c',
         secondary: '#fde047',
-        artType: 'martian'
+        artType: 'martian',
+        ost: {
+          trackId: 1039797280,
+          trackName: 'Starman',
+          artist: 'David Bowie',
+          album: 'Songs from The Martian (Featured Soundtrack)',
+          query: 'David Bowie Starman',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/af/22/a3/af22a300-39a6-71fd-2933-b09ab5b896cb/mzaf_1685297233127594181.plus.aac.p.m4a'
+        }
       },
       {
         id: 'grand-budapest',
@@ -1114,7 +1335,15 @@
         bgBottom: '#1e1b4b',
         accent: '#f472b6',
         secondary: '#fde68a',
-        artType: 'budapest'
+        artType: 'budapest',
+        ost: {
+          trackId: 1440790036,
+          trackName: 'Mr. Moustafa',
+          artist: 'Alexandre Desplat',
+          album: 'The Grand Budapest Hotel (Original Soundtrack)',
+          query: 'Alexandre Desplat Mr. Moustafa Grand Budapest',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b9/75/a5/b975a57a-b291-c0c2-29d0-de18db844fb1/mzaf_15462952714321923703.plus.aac.p.m4a'
+        }
       },
       {
         id: 'dune-1',
@@ -1128,7 +1357,15 @@
         bgBottom: '#1c1917',
         accent: '#f59e0b',
         secondary: '#fed7aa',
-        artType: 'dune'
+        artType: 'dune',
+        ost: {
+          trackId: 1583651917,
+          trackName: 'Ripples in the Sand',
+          artist: 'Hans Zimmer',
+          album: 'Dune (Original Motion Picture Soundtrack)',
+          query: 'Hans Zimmer Ripples in the Sand Dune',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bd/11/ce/bd11cebf-5d77-62b2-f0ce-f0786748b588/mzaf_8292990639614397575.plus.aac.p.m4a'
+        }
       },
       {
         id: 'django',
@@ -1142,7 +1379,15 @@
         bgBottom: '#09090b',
         accent: '#ef4444',
         secondary: '#fbbf24',
-        artType: 'django'
+        artType: 'django',
+        ost: {
+          trackId: 1440874258,
+          trackName: 'Django',
+          artist: 'Luis Bacalov & Rocky Roberts',
+          album: 'Django Unchained (Original Motion Picture Soundtrack)',
+          query: 'Luis Bacalov Django Unchained',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6f/c8/e7/6fc8e751-e654-3ea4-3b64-f1564e0f95c9/mzaf_7325145058710810813.plus.aac.p.m4a'
+        }
       },
       {
         id: 'shawshank',
@@ -1156,7 +1401,15 @@
         bgBottom: '#020617',
         accent: '#38bdf8',
         secondary: '#cbd5e1',
-        artType: 'shawshank'
+        artType: 'shawshank',
+        ost: {
+          trackId: 331545619,
+          trackName: 'Shawshank Prison (Stoic Theme)',
+          artist: 'Thomas Newman',
+          album: 'The Shawshank Redemption (Original Motion Picture Soundtrack)',
+          query: 'Thomas Newman Shawshank Prison Stoic Theme',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/22/98/d6/2298d6d5-1455-d643-d1b9-80ce9bc7bb8d/mzaf_16125684781568961468.plus.aac.p.m4a'
+        }
       },
       {
         id: 'green-mile',
@@ -1170,7 +1423,15 @@
         bgBottom: '#030712',
         accent: '#4ade80',
         secondary: '#fde68a',
-        artType: 'greenmile'
+        artType: 'greenmile',
+        ost: {
+          trackId: 373216439,
+          trackName: 'The Green Mile',
+          artist: 'Thomas Newman',
+          album: 'The Green Mile (Music from the Motion Picture)',
+          query: 'Thomas Newman The Green Mile',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9a/08/69/9a0869f1-8536-aa9b-6e5c-2fe23b06ba73/mzaf_17972948728388357175.plus.aac.p.m4a'
+        }
       },
       {
         id: 'legend-1900',
@@ -1184,7 +1445,15 @@
         bgBottom: '#09090b',
         accent: '#93c5fd',
         secondary: '#f8fafc',
-        artType: 'pianist'
+        artType: 'pianist',
+        ost: {
+          trackId: 214334443,
+          trackName: 'Playing Love',
+          artist: 'Ennio Morricone & Gilda Buttà',
+          album: 'The Legend of 1900 (Original Motion Picture Soundtrack)',
+          query: 'Ennio Morricone Playing Love 1900',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/73/9a/52/739a52b2-5196-01fe-db89-b0192bd0f163/mzaf_15360566384256767628.plus.aac.p.m4a'
+        }
       }
     ];
 
@@ -1629,16 +1898,30 @@
     }
 
     function buildTheatricalPosterHTML(movie, index) {
+      const discNum = String(index + 1).padStart(2, '0');
       return `
-        <div class="w-full h-full flex flex-col justify-between p-3.5 relative overflow-hidden rounded-[6px] border-2 border-white/25"
+        <!-- Peeking Vinyl Record Behind Active Album Cover -->
+        <div class="jukebox-vinyl" aria-hidden="true">
+          <div class="vinyl-disc">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-black/80 flex flex-col items-center justify-center text-center px-1 shadow-inner"
+                 style="background: radial-gradient(circle, ${movie.accent} 0%, ${movie.bgTop} 92%);">
+              <span class="text-[7px] font-bold tracking-widest text-white/90 uppercase">OST #${discNum}</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-zinc-950 border border-white/40 my-0.5"></span>
+              <span class="text-[6px] text-white/80 truncate w-full">${movie.ost.trackName}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Album / Poster Sleeve -->
+        <div class="w-full h-full flex flex-col justify-between p-3.5 relative z-10 overflow-hidden rounded-[6px] border-2 border-white/25"
              style="background: linear-gradient(170deg, ${movie.bgTop} 0%, ${movie.bgBottom} 100%);">
           <!-- Inner Vintage Theatrical Border -->
           <div class="absolute inset-1.5 border border-white/15 rounded-[4px] pointer-events-none"></div>
 
           <!-- Top Billing Header -->
-          <div class="relative z-10 flex items-center justify-between text-[9px] tracking-[0.2em] uppercase text-white/75 border-b border-white/15 pb-1">
-            <span>DISC #${String(index + 1).padStart(2, '0')}</span>
-            <span style="color:${movie.accent}; font-weight:700;">${movie.year}</span>
+          <div class="relative z-10 flex items-center justify-between text-[9px] tracking-[0.18em] uppercase text-white/75 border-b border-white/15 pb-1">
+            <span>DISC #${discNum}</span>
+            <span class="poster-sound-tag truncate max-w-[115px] text-[8px]" style="color:${movie.accent}; font-weight:700;">♪ ${movie.ost.trackName}</span>
           </div>
 
           <!-- Center Poster Artwork -->
@@ -1655,12 +1938,339 @@
               ${movie.title}
             </div>
             <div class="text-[9px] text-zinc-400 mt-0.5 truncate">
-              ${movie.director}
+              ${movie.director} • ${movie.year}
             </div>
           </div>
         </div>
       `;
     }
+
+    /* =====================================================================
+       5B. OST SOUNDTRACK AUDIO ENGINE + CONTINUOUS DRAG COVER FLOW
+       ===================================================================== */
+    const jukeboxCarousel = document.getElementById('jukebox-carousel');
+    const jbEqualizer = document.getElementById('jb-equalizer');
+    const jbAudioBadge = document.getElementById('jb-audio-badge');
+    const jbPlayToggle = document.getElementById('jb-play-toggle');
+    const jbMuteToggle = document.getElementById('jb-mute-toggle');
+    const jbVolumeInput = document.getElementById('jb-volume');
+    const ostDiscIcon = document.getElementById('ost-disc-icon');
+    const ostTrackTitle = document.getElementById('ost-track-title');
+    const ostAlbumName = document.getElementById('ost-album-name');
+    const ostStatusPill = document.getElementById('ost-status-pill');
+    const ostProgressTrack = document.getElementById('ost-progress-track');
+    const ostProgressFill = document.getElementById('ost-progress-fill');
+    const ostTimeEl = document.getElementById('ost-time');
+
+    const ostAudio = new Audio();
+    ostAudio.preload = 'metadata';
+    ostAudio.loop = true;
+
+    let isOstPlaying = false;
+    let isOstLoading = false;
+    let isOstMuted = false;
+    let ostVolume = 0.75;
+    let loadedMovieIdx = -1;
+    let playRequestToken = 0;
+    let volumeFadeRaf = null;
+    const retriedLookupIds = new Set();
+
+    let jbVirtualIdx = 0;
+    let jbSuppressClick = false;
+
+    function formatTimeMMSS(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const totalSec = Math.floor(sec);
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function stopVolumeFade() {
+      if (volumeFadeRaf !== null) {
+        cancelAnimationFrame(volumeFadeRaf);
+        volumeFadeRaf = null;
+      }
+    }
+
+    function rampInAudioVolume() {
+      stopVolumeFade();
+      const target = isOstMuted ? 0 : ostVolume;
+      if (target <= 0) {
+        ostAudio.volume = 0;
+        return;
+      }
+      const startTs = performance.now();
+      const durationMs = 260;
+      ostAudio.volume = Math.min(target, 0.08);
+
+      function step(now) {
+        const t = Math.min(1, (now - startTs) / durationMs);
+        const targetNow = isOstMuted ? 0 : ostVolume;
+        ostAudio.volume = targetNow * (0.08 + 0.92 * t);
+        if (t < 1) {
+          volumeFadeRaf = requestAnimationFrame(step);
+        } else {
+          volumeFadeRaf = null;
+        }
+      }
+      volumeFadeRaf = requestAnimationFrame(step);
+    }
+
+    // Fallback live lookup via iTunes API (fetch + JSONP fallback for local file:// origins)
+    function fetchFreshPreviewFromItunes(movie) {
+      return new Promise((resolve) => {
+        const lookupUrl = `https://itunes.apple.com/lookup?id=${encodeURIComponent(movie.ost.trackId)}`;
+        fetch(lookupUrl)
+          .then((res) => (res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status))))
+          .then((data) => {
+            const found = (data.results || []).find((r) => r && r.previewUrl);
+            if (found && found.previewUrl) {
+              resolve(found.previewUrl);
+            } else {
+              throw new Error('No previewUrl in lookup');
+            }
+          })
+          .catch(() => {
+            // JSONP fallback works even when opened directly via file://
+            const cbName = `__itunesOstCb_${movie.ost.trackId}_${Date.now()}`;
+            const script = document.createElement('script');
+            let settled = false;
+            const timer = setTimeout(() => {
+              if (settled) return;
+              settled = true;
+              delete window[cbName];
+              script.remove();
+              resolve(null);
+            }, 5500);
+
+            window[cbName] = (data) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              delete window[cbName];
+              script.remove();
+              const found = data && Array.isArray(data.results)
+                ? data.results.find((r) => r && r.previewUrl)
+                : null;
+              resolve(found ? found.previewUrl : null);
+            };
+
+            script.onerror = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              delete window[cbName];
+              script.remove();
+              resolve(null);
+            };
+
+            script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(movie.ost.query)}&media=music&entity=song&limit=3&callback=${cbName}`;
+            document.head.appendChild(script);
+          });
+      });
+    }
+
+    function syncAudioUI(statusOverride = null) {
+      const total = MOVIES_DATA.length;
+      const slotStr = `${String(currentMovieIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+
+      if (isOstPlaying) {
+        jbPlayToggle.textContent = '⏸ PAUSE';
+        jbPlayToggle.classList.add('!text-amber-200');
+        jbEqualizer.classList.add('is-playing');
+        ostDiscIcon.classList.add('is-spinning');
+        jbAudioBadge.textContent = isOstMuted ? 'AUDIO: MUTED' : 'AUDIO: PLAYING ♪';
+        jbAudioBadge.className = `pixel-font text-sm sm:text-base px-2 py-0.5 bg-black border border-zinc-700 tracking-wider ${
+          isOstMuted ? 'text-zinc-400' : 'text-emerald-400'
+        }`;
+        ostStatusPill.textContent = statusOverride || (isOstMuted ? 'PLAYING [MUTED]' : '♪ NOW PLAYING');
+        ostStatusPill.className = 'pixel-font text-sm px-2 py-0.5 bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 shrink-0';
+        document.getElementById('movie-slot-code').textContent = `TRACK [${slotStr}] // PLAYING`;
+      } else if (isOstLoading) {
+        jbPlayToggle.textContent = '⏳ LOAD';
+        jbEqualizer.classList.remove('is-playing');
+        ostDiscIcon.classList.remove('is-spinning');
+        jbAudioBadge.textContent = 'AUDIO: CUING...';
+        jbAudioBadge.className = 'pixel-font text-sm sm:text-base px-2 py-0.5 bg-black border border-zinc-700 text-cyan-300 tracking-wider';
+        ostStatusPill.textContent = statusOverride || 'BUFFERING OST...';
+        ostStatusPill.className = 'pixel-font text-sm px-2 py-0.5 bg-cyan-950/70 border border-cyan-500/50 text-cyan-300 shrink-0';
+        document.getElementById('movie-slot-code').textContent = `TRACK [${slotStr}] // CUING`;
+      } else {
+        jbPlayToggle.textContent = '▶ PLAY';
+        jbPlayToggle.classList.remove('!text-amber-200');
+        jbEqualizer.classList.remove('is-playing');
+        ostDiscIcon.classList.remove('is-spinning');
+        jbAudioBadge.textContent = isOstMuted ? 'AUDIO: MUTED' : 'AUDIO: STANDBY';
+        jbAudioBadge.className = 'pixel-font text-sm sm:text-base px-2 py-0.5 bg-black border border-zinc-700 text-amber-300 tracking-wider';
+        ostStatusPill.textContent = statusOverride || 'PAUSED // CLICK PLAY';
+        ostStatusPill.className = 'pixel-font text-sm px-2 py-0.5 bg-zinc-900 border border-zinc-700 text-zinc-300 shrink-0';
+        document.getElementById('movie-slot-code').textContent = `TRACK [${slotStr}] // READY`;
+      }
+
+      jbMuteToggle.textContent = isOstMuted || ostVolume === 0 ? '🔇' : '🔊';
+
+      // Sync vinyl spin class on cards
+      const cards = jukeboxContainer.querySelectorAll('.jukebox-card');
+      cards.forEach((card, idx) => {
+        if (idx === currentMovieIdx && isOstPlaying) {
+          card.classList.add('is-spinning');
+        } else {
+          card.classList.remove('is-spinning');
+        }
+      });
+    }
+
+    async function cueAndPlayMovieOst(idx, shouldPlay = true) {
+      const movie = MOVIES_DATA[idx];
+      if (!movie || !movie.ost) return;
+
+      const token = ++playRequestToken;
+      const trackChanged = loadedMovieIdx !== idx || !ostAudio.src;
+
+      if (trackChanged) {
+        stopVolumeFade();
+        ostAudio.pause();
+        ostProgressFill.style.width = '0%';
+        ostTimeEl.textContent = '00:00 / 00:30';
+        ostAudio.src = movie.ost.previewUrl;
+        loadedMovieIdx = idx;
+      }
+
+      if (!shouldPlay || isOstMuted) {
+        if (!shouldPlay) {
+          ostAudio.pause();
+          isOstPlaying = false;
+          isOstLoading = false;
+          syncAudioUI();
+          return;
+        }
+      }
+
+      isOstLoading = true;
+      syncAudioUI();
+
+      try {
+        ostAudio.volume = isOstMuted ? 0 : Math.min(ostVolume, 0.08);
+        await ostAudio.play();
+        if (token !== playRequestToken) return;
+        isOstLoading = false;
+        isOstPlaying = true;
+        rampInAudioVolume();
+        syncAudioUI();
+      } catch (err) {
+        if (token !== playRequestToken) return;
+
+        // If previewUrl expired or failed over network, try live iTunes lookup once
+        if (!retriedLookupIds.has(movie.id) && err && err.name !== 'NotAllowedError') {
+          retriedLookupIds.add(movie.id);
+          syncAudioUI('FETCHING OST...');
+          const freshUrl = await fetchFreshPreviewFromItunes(movie);
+          if (token !== playRequestToken) return;
+          if (freshUrl) {
+            movie.ost.previewUrl = freshUrl;
+            ostAudio.src = freshUrl;
+            try {
+              await ostAudio.play();
+              if (token !== playRequestToken) return;
+              isOstLoading = false;
+              isOstPlaying = true;
+              rampInAudioVolume();
+              syncAudioUI();
+              return;
+            } catch (_) {
+              // fall through
+            }
+          }
+        }
+
+        isOstLoading = false;
+        isOstPlaying = false;
+        const blockedByPolicy = err && err.name === 'NotAllowedError';
+        syncAudioUI(blockedByPolicy ? 'CLICK ▶ TO START' : 'OST OFFLINE');
+      }
+    }
+
+    function togglePlayPauseOst() {
+      if (isOstPlaying) {
+        playRequestToken++;
+        stopVolumeFade();
+        ostAudio.pause();
+        isOstPlaying = false;
+        isOstLoading = false;
+        syncAudioUI();
+      } else {
+        if (isOstMuted) {
+          isOstMuted = false;
+          if (ostVolume === 0) {
+            ostVolume = 0.75;
+            jbVolumeInput.value = '75';
+          }
+        }
+        cueAndPlayMovieOst(currentMovieIdx, true);
+      }
+    }
+
+    ostAudio.addEventListener('timeupdate', () => {
+      const dur = Number.isFinite(ostAudio.duration) && ostAudio.duration > 0 ? ostAudio.duration : 30;
+      const cur = ostAudio.currentTime || 0;
+      const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+      ostProgressFill.style.width = `${pct.toFixed(1)}%`;
+      ostTimeEl.textContent = `${formatTimeMMSS(cur)} / ${formatTimeMMSS(dur)}`;
+    });
+
+    ostAudio.addEventListener('pause', () => {
+      if (!ostAudio.seeking && isOstPlaying) {
+        isOstPlaying = false;
+        syncAudioUI();
+      }
+    });
+
+    ostAudio.addEventListener('playing', () => {
+      isOstLoading = false;
+      isOstPlaying = true;
+      syncAudioUI();
+    });
+
+    ostAudio.addEventListener('waiting', () => {
+      if (isOstPlaying) {
+        syncAudioUI('BUFFERING...');
+      }
+    });
+
+    // Clickable Seek Bar
+    ostProgressTrack.addEventListener('click', (e) => {
+      const rect = ostProgressTrack.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      if (loadedMovieIdx !== currentMovieIdx || !ostAudio.src) {
+        cueAndPlayMovieOst(currentMovieIdx, true);
+        return;
+      }
+      const dur = Number.isFinite(ostAudio.duration) && ostAudio.duration > 0 ? ostAudio.duration : 30;
+      ostAudio.currentTime = ratio * dur;
+      if (!isOstPlaying) {
+        cueAndPlayMovieOst(currentMovieIdx, true);
+      }
+    });
+
+    jbPlayToggle.addEventListener('click', togglePlayPauseOst);
+
+    jbMuteToggle.addEventListener('click', () => {
+      isOstMuted = !isOstMuted;
+      stopVolumeFade();
+      ostAudio.volume = isOstMuted ? 0 : ostVolume;
+      syncAudioUI();
+    });
+
+    jbVolumeInput.addEventListener('input', (e) => {
+      const val = Number(e.target.value) / 100;
+      ostVolume = Math.max(0, Math.min(1, val));
+      isOstMuted = ostVolume === 0;
+      stopVolumeFade();
+      ostAudio.volume = isOstMuted ? 0 : ostVolume;
+      syncAudioUI();
+    });
 
     // Populate all 10 Movie Poster Cards and 10 Jukebox Track Buttons
     MOVIES_DATA.forEach((movie, idx) => {
@@ -1668,8 +2278,12 @@
       card.className = 'jukebox-card';
       card.innerHTML = buildTheatricalPosterHTML(movie, idx);
       card.addEventListener('click', () => {
-        currentMovieIdx = idx;
-        renderJukebox();
+        if (jbSuppressClick) return;
+        if (idx === currentMovieIdx) {
+          togglePlayPauseOst();
+        } else {
+          selectMovie(idx, { autoPlay: true });
+        }
       });
       jukeboxContainer.appendChild(card);
 
@@ -1677,36 +2291,76 @@
       dotBtn.className = 'y2k-btn py-1.5 text-xs font-bold pixel-font text-base';
       dotBtn.textContent = String(idx + 1).padStart(2, '0');
       dotBtn.addEventListener('click', () => {
-        currentMovieIdx = idx;
-        renderJukebox();
+        selectMovie(idx, { autoPlay: true });
       });
       jbTrackDots.appendChild(dotBtn);
     });
 
-    function renderJukebox() {
+    function updateVfdMetadata(idx) {
+      const total = MOVIES_DATA.length;
+      const activeMovie = MOVIES_DATA[idx];
+      if (!activeMovie) return;
+
+      const statusLabel = isOstPlaying && idx === currentMovieIdx ? 'PLAYING' : 'SELECTED';
+      document.getElementById('movie-slot-code').textContent =
+        `TRACK [${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}] // ${statusLabel}`;
+      document.getElementById('movie-meta').textContent = `${activeMovie.year} • ${activeMovie.genre}`;
+      document.getElementById('movie-title').textContent = activeMovie.title;
+      document.getElementById('movie-director').textContent = `DIR: ${activeMovie.director}`;
+      document.getElementById('movie-note').textContent = activeMovie.note;
+
+      ostTrackTitle.textContent = `♪ ${activeMovie.ost.trackName} — ${activeMovie.ost.artist}`;
+      ostAlbumName.textContent = `OST: ${activeMovie.ost.album}`;
+    }
+
+    function renderJukebox(virtualIndex = currentMovieIdx) {
+      jbVirtualIdx = virtualIndex;
       const cards = jukeboxContainer.querySelectorAll('.jukebox-card');
       const dotButtons = jbTrackDots.querySelectorAll('button');
       const total = MOVIES_DATA.length;
 
+      const normVirtual = ((virtualIndex % total) + total) % total;
+      const nearestIdx = ((Math.round(normVirtual) % total) + total) % total;
+
       cards.forEach((card, idx) => {
-        let offset = idx - currentMovieIdx;
-        if (offset > Math.floor(total / 2)) offset -= total;
-        if (offset < -Math.floor(total / 2)) offset += total;
+        let offset = idx - normVirtual;
+        if (offset > total / 2) offset -= total;
+        if (offset < -total / 2) offset += total;
 
         const absOffset = Math.abs(offset);
         const translateX = offset * 138;
         const translateZ = -absOffset * 105;
-        const rotateY = offset === 0 ? 0 : (offset > 0 ? -36 : 36);
-        const scale = offset === 0 ? 1.06 : Math.max(0.72, 1 - absOffset * 0.11);
 
-        card.style.transform = `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
-        card.style.zIndex = 20 - absOffset;
-        card.style.opacity = absOffset > 3 ? 0 : (1 - absOffset * 0.18);
-        card.style.filter = offset === 0 ? 'brightness(1.08)' : 'brightness(0.55)';
+        // Smooth continuous 3D Cover-Flow rotation through center
+        const clampedTilt = Math.max(-1, Math.min(1, offset));
+        const rotateY = -clampedTilt * 36;
+
+        // Smooth continuous scale & brightness
+        const scale = absOffset < 1
+          ? 1.06 - absOffset * 0.17
+          : Math.max(0.72, 1 - absOffset * 0.11);
+        const brightness = 1.08 - Math.min(1, absOffset) * 0.53;
+
+        let opacity = 0;
+        if (absOffset <= 3) {
+          opacity = 1 - absOffset * 0.18;
+        } else if (absOffset < 3.85) {
+          opacity = 0.46 * (1 - (absOffset - 3) / 0.85);
+        }
+
+        card.style.transform = `translateX(${translateX.toFixed(2)}px) translateZ(${translateZ.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.style.zIndex = String(Math.round(30 - absOffset * 6));
+        card.style.opacity = opacity.toFixed(3);
+        card.style.pointerEvents = absOffset > 3.6 ? 'none' : 'auto';
+        card.style.filter = `brightness(${brightness.toFixed(3)})`;
+
+        const isCenterNow = idx === nearestIdx && absOffset < 0.4;
+        card.classList.toggle('is-center', isCenterNow);
+        card.classList.toggle('is-spinning', isCenterNow && idx === currentMovieIdx && isOstPlaying);
       });
 
       dotButtons.forEach((btn, idx) => {
-        if (idx === currentMovieIdx) {
+        if (idx === nearestIdx) {
           btn.style.background = '#e11d48';
           btn.style.color = '#ffffff';
         } else {
@@ -1715,22 +2369,41 @@
         }
       });
 
-      const activeMovie = MOVIES_DATA[currentMovieIdx];
-      document.getElementById('movie-slot-code').textContent = `TRACK [${String(currentMovieIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}] // PLAYING`;
-      document.getElementById('movie-meta').textContent = `${activeMovie.year} • ${activeMovie.genre}`;
-      document.getElementById('movie-title').textContent = activeMovie.title;
-      document.getElementById('movie-director').textContent = `DIR: ${activeMovie.director}`;
-      document.getElementById('movie-note').textContent = activeMovie.note;
+      updateVfdMetadata(nearestIdx);
+    }
+
+    function selectMovie(nextIdx, { autoPlay = true } = {}) {
+      const total = MOVIES_DATA.length;
+      const normalized = ((nextIdx % total) + total) % total;
+      const changed = normalized !== currentMovieIdx;
+      currentMovieIdx = normalized;
+      renderJukebox(currentMovieIdx);
+
+      if (autoPlay && !isOstMuted) {
+        if (changed || !isOstPlaying) {
+          cueAndPlayMovieOst(currentMovieIdx, true);
+        }
+      } else {
+        if (changed) {
+          stopVolumeFade();
+          ostAudio.pause();
+          ostAudio.src = MOVIES_DATA[currentMovieIdx].ost.previewUrl;
+          loadedMovieIdx = currentMovieIdx;
+          isOstPlaying = false;
+          isOstLoading = false;
+          ostProgressFill.style.width = '0%';
+          ostTimeEl.textContent = '00:00 / 00:30';
+        }
+        syncAudioUI(changed && isOstMuted ? 'MUTED // TRACK CUED' : null);
+      }
     }
 
     document.getElementById('jb-prev').addEventListener('click', () => {
-      currentMovieIdx = (currentMovieIdx - 1 + MOVIES_DATA.length) % MOVIES_DATA.length;
-      renderJukebox();
+      selectMovie(currentMovieIdx - 1, { autoPlay: true });
     });
 
     document.getElementById('jb-next').addEventListener('click', () => {
-      currentMovieIdx = (currentMovieIdx + 1) % MOVIES_DATA.length;
-      renderJukebox();
+      selectMovie(currentMovieIdx + 1, { autoPlay: true });
     });
 
     document.getElementById('jb-random').addEventListener('click', () => {
@@ -1738,28 +2411,160 @@
       while (nextIdx === currentMovieIdx) {
         nextIdx = Math.floor(Math.random() * MOVIES_DATA.length);
       }
-      currentMovieIdx = nextIdx;
-      renderJukebox();
+      selectMovie(nextIdx, { autoPlay: true });
     });
 
-    let jbTouchStartX = 0;
-    const jukeboxCarousel = document.getElementById('jukebox-carousel');
-    jukeboxCarousel.addEventListener('touchstart', (e) => {
-      jbTouchStartX = e.touches[0].clientX;
-    }, { passive: true });
-    jukeboxCarousel.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - jbTouchStartX;
-      if (Math.abs(dx) > 35) {
-        if (dx < 0) {
-          currentMovieIdx = (currentMovieIdx + 1) % MOVIES_DATA.length;
-        } else {
-          currentMovieIdx = (currentMovieIdx - 1 + MOVIES_DATA.length) % MOVIES_DATA.length;
+    /* =====================================================================
+       5C. CONTINUOUS MOUSE & TOUCH DRAG SLIDING FOR MOVIE POSTERS
+       ===================================================================== */
+    const JB_DRAG_PX_PER_CARD = 138;
+    let jbPointerActive = false;
+    let jbDragging = false;
+    let jbStartX = 0;
+    let jbStartY = 0;
+    let jbLastX = 0;
+    let jbLastTs = 0;
+    let jbVelocityX = 0;
+    let jbBaseVirtualIdx = 0;
+    let jbTouchAxis = null;
+
+    function beginJukeboxDrag(clientX, clientY) {
+      jbPointerActive = true;
+      jbDragging = false;
+      jbStartX = clientX;
+      jbStartY = clientY;
+      jbLastX = clientX;
+      jbLastTs = performance.now();
+      jbVelocityX = 0;
+      jbBaseVirtualIdx = currentMovieIdx;
+      jbTouchAxis = null;
+    }
+
+    function moveJukeboxDrag(clientX) {
+      if (!jbPointerActive) return;
+      const dx = clientX - jbStartX;
+      const now = performance.now();
+      const dt = Math.max(1, now - jbLastTs);
+      const instantVx = (clientX - jbLastX) / dt; // px per ms
+
+      if (!jbDragging && Math.abs(dx) > 5) {
+        jbDragging = true;
+        jbSuppressClick = true;
+        jukeboxCarousel.classList.add('is-dragging');
+      }
+
+      if (jbDragging) {
+        jbVelocityX = jbVelocityX * 0.35 + instantVx * 0.65;
+        jbLastX = clientX;
+        jbLastTs = now;
+        const liveVirtual = jbBaseVirtualIdx - dx / JB_DRAG_PX_PER_CARD;
+        renderJukebox(liveVirtual);
+      }
+    }
+
+    function endJukeboxDrag() {
+      if (!jbPointerActive) return;
+      jbPointerActive = false;
+
+      if (!jbDragging) {
+        jbTouchAxis = null;
+        return;
+      }
+
+      jbDragging = false;
+      jukeboxCarousel.classList.remove('is-dragging');
+      void jukeboxCarousel.offsetWidth;
+
+      const totalDx = jbLastX - jbStartX;
+      const idleMs = performance.now() - jbLastTs;
+      const effectiveVx = idleMs > 95 ? 0 : jbVelocityX;
+
+      // Combine dragged distance and release flick momentum
+      const projectedVirtual = jbVirtualIdx - (effectiveVx * 145) / JB_DRAG_PX_PER_CARD;
+      let targetInt = Math.round(projectedVirtual);
+
+      // Ensure a deliberate short swipe or quick flick advances at least 1 album
+      if (targetInt === Math.round(jbBaseVirtualIdx)) {
+        if (Math.abs(totalDx) > 38 || Math.abs(effectiveVx) > 0.32) {
+          targetInt += totalDx < 0 ? 1 : -1;
         }
-        renderJukebox();
+      }
+
+      selectMovie(targetInt, { autoPlay: true });
+
+      setTimeout(() => {
+        jbSuppressClick = false;
+      }, 65);
+      jbTouchAxis = null;
+    }
+
+    // Prevent native browser image/element drag ghost
+    jukeboxCarousel.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // Mouse Drag Listeners
+    jukeboxCarousel.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      beginJukeboxDrag(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!jbPointerActive || jbTouchAxis !== null) return;
+      moveJukeboxDrag(e.clientX);
+    });
+    window.addEventListener('mouseup', () => {
+      if (!jbPointerActive || jbTouchAxis !== null) return;
+      endJukeboxDrag();
+    });
+
+    // Touch Drag Listeners (locks horizontal swipe vs vertical page scroll)
+    jukeboxCarousel.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      beginJukeboxDrag(e.touches[0].clientX, e.touches[0].clientY);
+      jbTouchAxis = 'pending';
+    }, { passive: true });
+
+    jukeboxCarousel.addEventListener('touchmove', (e) => {
+      if (!jbPointerActive || e.touches.length !== 1) return;
+      const tx = e.touches[0].clientX;
+      const ty = e.touches[0].clientY;
+
+      if (jbTouchAxis === 'pending') {
+        const adx = Math.abs(tx - jbStartX);
+        const ady = Math.abs(ty - jbStartY);
+        if (adx > 6 || ady > 6) {
+          jbTouchAxis = adx >= ady ? 'x' : 'y';
+        }
+      }
+
+      if (jbTouchAxis === 'x') {
+        e.preventDefault();
+        moveJukeboxDrag(tx);
+      } else if (jbTouchAxis === 'y') {
+        jbPointerActive = false;
+      }
+    }, { passive: false });
+
+    jukeboxCarousel.addEventListener('touchend', () => {
+      if (jbTouchAxis === 'x') {
+        endJukeboxDrag();
+      } else {
+        jbPointerActive = false;
+        jbTouchAxis = null;
       }
     });
+    jukeboxCarousel.addEventListener('touchcancel', () => {
+      jukeboxCarousel.classList.remove('is-dragging');
+      jbPointerActive = false;
+      jbDragging = false;
+      jbTouchAxis = null;
+      renderJukebox(currentMovieIdx);
+    });
 
-    renderJukebox();
+    // Initial render & preload first movie's metadata in standby
+    renderJukebox(0);
+    ostAudio.src = MOVIES_DATA[0].ost.previewUrl;
+    loadedMovieIdx = 0;
+    syncAudioUI('STANDBY // CLICK OR DRAG');
   </script>
 </body>
 </html>
