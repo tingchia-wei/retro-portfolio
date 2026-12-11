@@ -701,11 +701,14 @@
               </div>
             </div>
 
-            <!-- 2000s Hit Counter -->
+            <!-- 2000s Real Cloud Hit Counter -->
             <div class="w-full max-w-[220px] bg-black border border-zinc-700 p-2 text-center">
-              <div class="text-[11px] text-zinc-400 mb-1">VISITOR COUNTER</div>
-              <div id="visitor-counter" class="pixel-font text-2xl tracking-[0.22em] text-amber-400 bg-zinc-950 border border-zinc-800 py-0.5">
-                008,492
+              <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1 px-1">
+                <span>VISITOR COUNTER</span>
+                <span id="visitor-counter-status" class="text-[10px] text-amber-400">● SYNC</span>
+              </div>
+              <div id="visitor-counter" class="pixel-font text-2xl tracking-[0.22em] text-amber-400 bg-zinc-950 border border-zinc-800 py-0.5" title="連線讀取真實造訪人次中...">
+                ---,---
               </div>
             </div>
           </div>
@@ -1748,7 +1751,7 @@
     requestAnimationFrame(animateAmbientLoop);
 
     /* =====================================================================
-       3. 2000s LIVE CLOCK
+       3. 2000s LIVE CLOCK & REAL CLOUD VISITOR COUNTER
        ===================================================================== */
     function updateClock() {
       const now = new Date();
@@ -1759,6 +1762,156 @@
     }
     setInterval(updateClock, 1000);
     updateClock();
+
+    (function initRealVisitorCounter() {
+      const counterEl = document.getElementById('visitor-counter');
+      const statusEl = document.getElementById('visitor-counter-status');
+      if (!counterEl) return;
+
+      const COUNTER_NS = 'tingchia-wei-retro-portfolio';
+      const COUNTER_KEY = 'homepage-visits';
+      const SESSION_FLAG = 'tw_retro_visit_counted_v1';
+      const CACHE_KEY = 'tw_retro_visit_last_count_v1';
+
+      function formatRetroDigits(num) {
+        const safe = Math.max(0, Math.floor(Number(num) || 0));
+        if (safe >= 1000000) {
+          return safe.toLocaleString('en-US');
+        }
+        const padded = String(safe).padStart(6, '0');
+        return `${padded.slice(0, 3)},${padded.slice(3)}`;
+      }
+
+      function renderCounterValue(targetVal, modeLabel, modeColorClass) {
+        const finalNum = Math.max(0, Math.floor(Number(targetVal) || 0));
+        if (statusEl) {
+          statusEl.textContent = modeLabel;
+          statusEl.className = `text-[10px] ${modeColorClass}`;
+        }
+        counterEl.title = `真實累積造訪人次：${finalNum.toLocaleString('en-US')}`;
+
+        const startTs = performance.now();
+        const duration = 320;
+        function tick(now) {
+          const progress = Math.min(1, (now - startTs) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(finalNum * eased);
+          counterEl.textContent = formatRetroDigits(current);
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            counterEl.textContent = formatRetroDigits(finalNum);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function fetchCounterJsonp(url) {
+        return new Promise((resolve, reject) => {
+          const cbName = `__abacusCb_${Date.now()}`;
+          const script = document.createElement('script');
+          let done = false;
+          const timer = setTimeout(() => {
+            if (done) return;
+            done = true;
+            delete window[cbName];
+            script.remove();
+            reject(new Error('Counter JSONP timeout'));
+          }, 5000);
+
+          window[cbName] = (data) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            delete window[cbName];
+            script.remove();
+            if (data && typeof data.value === 'number') {
+              resolve(data.value);
+            } else {
+              reject(new Error('Invalid counter payload'));
+            }
+          };
+
+          script.onerror = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            delete window[cbName];
+            script.remove();
+            reject(new Error('Counter JSONP network error'));
+          };
+
+          script.src = `${url}?callback=${cbName}`;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function requestAbacus(action) {
+        const url = `https://abacus.jasoncameron.dev/${action}/${COUNTER_NS}/${COUNTER_KEY}`;
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (typeof data.value !== 'number') throw new Error('Missing numeric value');
+          return data.value;
+        } catch (err) {
+          if (String(err.message || '').includes('HTTP 404')) {
+            throw err;
+          }
+          return fetchCounterJsonp(url);
+        }
+      }
+
+      async function syncVisits() {
+        let alreadyCountedInSession = false;
+        try {
+          alreadyCountedInSession = sessionStorage.getItem(SESSION_FLAG) === '1';
+        } catch (_) {}
+
+        try {
+          let count;
+          if (!alreadyCountedInSession) {
+            count = await requestAbacus('hit');
+            try {
+              sessionStorage.setItem(SESSION_FLAG, '1');
+            } catch (_) {}
+          } else {
+            try {
+              count = await requestAbacus('get');
+            } catch (_) {
+              // Key not yet initialized on server -> initialize via hit
+              count = await requestAbacus('hit');
+              try {
+                sessionStorage.setItem(SESSION_FLAG, '1');
+              } catch (_) {}
+            }
+          }
+
+          try {
+            localStorage.setItem(CACHE_KEY, String(count));
+          } catch (_) {}
+
+          renderCounterValue(count, '● LIVE', 'text-emerald-400');
+        } catch (_) {
+          let cached = null;
+          try {
+            cached = localStorage.getItem(CACHE_KEY);
+          } catch (_) {}
+
+          if (cached !== null) {
+            renderCounterValue(Number(cached), '● CACHED', 'text-amber-400');
+          } else {
+            counterEl.textContent = 'OFFLINE';
+            if (statusEl) {
+              statusEl.textContent = '● OFFLINE';
+              statusEl.className = 'text-[10px] text-zinc-500';
+            }
+          }
+        }
+      }
+
+      syncVisits();
+    })();
 
     /* =====================================================================
        4. STRIPE PRESS STYLE COVER GENERATOR & 3D BOOK STAGE
